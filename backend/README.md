@@ -1,6 +1,6 @@
 # Portal Go backend
 
-This branch is an incremental replacement based on dev. Go is the only Portal API server. Next.js serves UI pages and assets. Keycloak remains the issuer and authorization server. There is no Keystone fallback. Unsupported operations return HTTP 501. See [coverage](docs/coverage.md) before deploying.
+This branch is an incremental replacement based on dev. Go is the only Portal API server. The Vite frontend serves UI pages and assets through the Go proxy. Keycloak remains the issuer and authorization server. There is no Keystone fallback. Unsupported operations return HTTP 501. See [coverage](docs/coverage.md) before deploying.
 
 ## Run locally
 
@@ -16,7 +16,7 @@ Open [the Portal](http://oauth2proxy.localtest.me:4180) through OAuth2 Proxy for
 
 Set PORTAL_JWKS_ORIGINS to a comma-separated list of exact trusted origins for managed JWKS clients. An empty list disables URL registration. Local Compose uses the Cypress key server. Restrict production origins to trusted HTTPS services. KONG_LIMIT_REDIS_HOST and KONG_LIMIT_REDIS_PASSWORD configure Kong Redis rate limits. Keep these credentials server-side.
 
-PORTAL_UI_URL points at Next.js. QUERY_DIR defaults to ../src/authz/graphql-whitelist when running from backend. The image sets it to /queries. FEED_ADDR is disabled by default. Compose sets PORTAL_ADDR to :3002 and publishes that listener on host port 3000. OAuth2 Proxy and the Next.js server use port 3002 internally. The private FEED_ADDR listener on container port 3000 additionally accepts trusted feed writes without authenticating callers. Never publish that port or use it on an untrusted network. Local Compose is intended for development only.
+PORTAL_UI_URL points at the Vite static server. QUERY_DIR defaults to ../src/authz/graphql-whitelist when running from backend. The image sets it to /queries. FEED_ADDR is disabled by default. Compose sets PORTAL_ADDR to :3002 and publishes that listener on host port 3000. OAuth2 Proxy uses port 3002 internally. The browser calls the API on the same origin. The private FEED_ADDR listener on container port 3000 additionally accepts trusted feed writes without authenticating callers. Never publish that port or use it on an untrusted network. Local Compose is intended for development only.
 
 SDX_KONG_ADMIN_URL points to the internal SDX Kong control plane. PROVISIONER_URL handles asynchronous connection changes. SDX_PROVISIONER_CLIENT_ID identifies the Keycloak client permitted to submit linked R1 onboarding requests after the organization permission check. Configure EMAIL_ENABLED, EMAIL_HOST, EMAIL_PORT, EMAIL_FROM and APS_ONBOARDING_EMAIL for notifications. The local relay is Mailpit.
 

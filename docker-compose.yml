@@ -77,22 +77,14 @@ services:
         aliases:
           - oauth2proxy.localtest.me
   portal-ui:
-    image: portal-ui:${APSPORTAL_TAG:-dev}
-    depends_on:
-      keycloak:
-        condition: service_healthy
+    image: portal-frontend:${APSPORTAL_TAG:-dev}
     build:
-      context: .
-      dockerfile: ./local/portal/Dockerfile.E2E
-      secrets:
-        - npm_token
-    environment:
-      SSR_API_ROOT: http://apsportal:3002
-      NEXT_PUBLIC_API_ROOT: ${NEXT_PUBLIC_API_ROOT:-http://oauth2proxy.localtest.me:4180}
-      NEXT_PUBLIC_GRAFANA_URL: ${NEXT_PUBLIC_GRAFANA_URL:-}
+      context: ./frontend
+      args:
+        VITE_GRAFANA_URL: ${NEXT_PUBLIC_GRAFANA_URL:-}
     networks: [aps-net]
     healthcheck:
-      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/']
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/']
       interval: 5s
       timeout: 4s
       retries: 40
