@@ -47,6 +47,30 @@ func (k Keycloak) ProvisionOrganization(ctx context.Context, pat, parent, name s
 	return k.provisionRoles(ctx, pat, base, resource, rid, parent, name, map[string][]string{"organization-admin": {"GroupAccess.Manage", "Namespace.Assign", "Dataset.Manage"}, "system-admin": {"System.Manage"}}, "")
 }
 func (k Keycloak) provisionRoles(ctx context.Context, pat, base, resource, rid, parent, name string, roles map[string][]string, subject string) error {
+	// Cedar admin permissions reference the scope IDs on this resource.
+	if k.AuthzIssuer != "" {
+		r, err := k.Resource(ctx, pat, rid)
+		if err != nil {
+			return err
+		}
+		if r.ID != rid || r.Name != resource {
+			return ErrRequest
+		}
+		ids := make(map[string]string)
+		for _, scope := range r.Scopes {
+			ids[scope.Name] = scope.ID
+		}
+		mapped := make(map[string][]string)
+		for role, names := range roles {
+			for _, name := range names {
+				if ids[name] == "" {
+					return ErrRequest
+				}
+				mapped[role] = append(mapped[role], ids[name])
+			}
+		}
+		roles = mapped
+	}
 	for role, scopes := range roles {
 		path := "/" + role + parent
 		var ancestors []map[string]any

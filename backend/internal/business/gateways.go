@@ -289,9 +289,7 @@ func (g Gateways) CreateAccount(ctx context.Context, u data.Identity, subject, i
 		return nil, Forbidden
 	}
 	for _, scope := range scopes {
-		if !slices.ContainsFunc(resource.Scopes, func(item struct {
-			Name string `json:"name"`
-		}) bool {
+		if !slices.ContainsFunc(resource.Scopes, func(item data.ResourceScope) bool {
 			return item.Name == scope
 		}) {
 			return nil, Forbidden

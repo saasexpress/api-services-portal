@@ -32,12 +32,15 @@ type Permission struct {
 	Scopes []string
 }
 
+type ResourceScope struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 type Resource struct {
 	ID                      string `json:"_id"`
 	Name, DisplayName, Type string
-	Scopes                  []struct {
-		Name string `json:"name"`
-	} `json:"resource_scopes"`
+	Scopes                  []ResourceScope `json:"resource_scopes"`
 }
 
 type Group struct {
@@ -202,6 +205,24 @@ func (k Keycloak) Rename(ctx context.Context, pat, id, ns, display string) error
 	}
 	if resource["name"] != ns || resource["type"] != "namespace" {
 		return errors.New("unexpected namespace resource")
+	}
+	if k.AuthzIssuer != "" {
+		// The protection API reads scope references but replaces scopes by name.
+		refs, ok := resource["resource_scopes"].([]any)
+		if !ok {
+			return ErrRequest
+		}
+		names := make([]string, 0, len(refs))
+		for _, ref := range refs {
+			scope, _ := ref.(map[string]any)
+			name, _ := scope["name"].(string)
+			if name == "" {
+				return ErrRequest
+			}
+			names = append(names, name)
+		}
+		delete(resource, "resource_scopes")
+		resource["scopes"] = names
 	}
 	resource["displayName"] = display
 	return call(ctx, "PUT", endpoint, pat, resource, nil)
