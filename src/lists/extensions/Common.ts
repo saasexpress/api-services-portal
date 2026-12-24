@@ -87,7 +87,7 @@ export async function getEnvironmentContext(
   const usesUma2 = isAuthzUsingUma2(prodEnv);
   const openid = await getOpenidFromIssuer(issuerEnvConfig.issuerUrl);
   const uma2 = usesUma2
-    ? await getUma2FromIssuer(issuerEnvConfig.issuerUrl)
+    ? await getUma2FromIssuer(issuerEnvConfig.issuerUrl, issuerEnvConfig.clientId)
     : null;
   const subjectToken = getSubjectToken(context.req);
   const subjectUuid = context.req.user.sub;
@@ -157,7 +157,7 @@ export async function getSuitableOwnerToken(
     const permTicket = await permApi.requestTicket([
       { resource_scopes: [resourceAccessScope] },
     ]);
-    const tokenApi = new UMA2TokenService(envctx.uma2.token_endpoint);
+    const tokenApi = new UMA2TokenService(envctx.uma2.uma_token_endpoint || envctx.uma2.token_endpoint);
     const allowedResources = await tokenApi.getPermittedResourcesUsingTicket(
       subjectToken,
       permTicket
@@ -223,7 +223,7 @@ export async function doClientLoginForCredentialIssuer(
   );
 
   //const openid = await getOpenidFromIssuer(issuerEnvConfig.issuerUrl);
-  const uma2 = await getUma2FromIssuer(issuerEnvConfig.issuerUrl);
+  const uma2 = await getUma2FromIssuer(issuerEnvConfig.issuerUrl, issuerEnvConfig.clientId);
 
   const kcClientService = new KeycloakClientService(uma2.issuer);
   await kcClientService.login(
@@ -290,7 +290,7 @@ export async function getResourceSets(envCtx: EnvironmentContext) {
     const permTicket = await permApi.requestTicket([
       { resource_scopes: [resourceAccessScope] },
     ]);
-    const tokenApi = new UMA2TokenService(envCtx.uma2.token_endpoint);
+    const tokenApi = new UMA2TokenService(envCtx.uma2.uma_token_endpoint || envCtx.uma2.token_endpoint);
     const allowedResources = await tokenApi.getPermittedResourcesUsingTicket(
       envCtx.subjectToken,
       permTicket
@@ -330,7 +330,7 @@ export async function getNamespaceResourceSets(envCtx: EnvironmentContext) {
       ],
     },
   ]);
-  const tokenApi = new UMA2TokenService(envCtx.uma2.token_endpoint);
+  const tokenApi = new UMA2TokenService(envCtx.uma2.uma_token_endpoint || envCtx.uma2.token_endpoint);
   const allowedResources = await tokenApi.getPermittedResourcesUsingTicket(
     envCtx.subjectToken,
     permTicket

@@ -391,7 +391,8 @@ async function revokeAssignedScopes(
 ) {
   const permissionApi = new KeycloakPermissionTicketService(
     envCtx.openid.issuer,
-    envCtx.accessToken
+    envCtx.accessToken,
+    envCtx.issuerEnvConfig.clientId
   );
 
   const perms = await permissionApi.listPermissions({

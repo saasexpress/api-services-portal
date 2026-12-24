@@ -183,7 +183,7 @@ export const DeleteAccess = async (context: any, keys: any) => {
               svc.productEnvironment.name
             );
             const openid = await getOpenidFromIssuer(issuerEnvConfig.issuerUrl);
-            const uma2 = await getUma2FromIssuer(issuerEnvConfig.issuerUrl);
+            const uma2 = await getUma2FromIssuer(issuerEnvConfig.issuerUrl, issuerEnvConfig.clientId);
             const token =
               issuerEnvConfig.clientRegistration == 'anonymous'
                 ? null

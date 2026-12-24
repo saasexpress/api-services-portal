@@ -12,22 +12,22 @@ The `API Services Portal` is a frontend for API Providers to manage the lifecycl
 
 ## Local Deployment
 
-The repo is setup to create a local deployment of the Portal along with required support services (Postgres, Keycloak, OAuth2-proxy, Feeder and Kong Gateway) using `docker compose`.
+Docker Compose runs the Portal and its dependencies. Keycloak handles login and issues access tokens. The Portal and Gateway Admin API send Gateway Services authorization requests to [keycloak-authz-cedar](keycloak-authz-cedar/README.md), which evaluates Cedar policies against its own PostgreSQL database. Existing deployments should follow the [migration guide](keycloak-authz-cedar/tools/README.md) before switching traffic.
 
 1. Clone and build the [Gateway Admin API](https://github.com/bcgov/gwa-api) (gwa-api)
 
    ```
-   git clone https://github.com/bcgov/gwa-api
-   cd ./microservices/gatewayApi
+   git clone --branch dev https://github.com/bcgov/gwa-api
+   cd gwa-api/microservices/gatewayApi
    docker build -t gwa-api:e2e .
    ```
 
 1. Build: Back in `api-services-portal`, run `docker compose build`.
-1. Run: `docker compose up`. Wait for startup to complete - look for `Swagger UI registered`.
+1. Run `docker compose up -d` and check `docker compose ps -a`. Wait for a healthy Portal and a successful exit from `feeder-seeding`. Check Cedar with `curl -f http://127.0.0.1:9082/healthz`.
 1. The Portal is now live at http://oauth2proxy.localtest.me:4180
    1. To login, use username `janis@idir` and password `awsummer` (or username `local` and password `local`).
 1. If you have made any changes to the app code, update images by running `docker compose build` then `docker compose up`.
-1. Clean up: `docker compose down` removes all the hosted services
+1. `docker compose down` removes the containers. For a clean regression run, use a disposable stack. Only run `docker compose down -v` when it is safe to discard all local stack volumes, including Cedar state.
 
 ### SDX provisioner client ID
 
@@ -47,8 +47,12 @@ To run the Cypress test automation suite, run
 
 ```sh
 docker compose --profile testsuite build
-docker compose --profile testsuite up
+docker compose --profile testsuite up -d
+docker compose logs -f cypress
+docker wait cypress-e2e
 ```
+
+The runner waits for seeding and the provisioner. It defaults to Edge on x86-64 and Electron on ARM64. Set `BROWSER=electron` to select Electron explicitly. A zero exit code indicates success. See the [regression report](keycloak-authz-cedar/docs/regression.md) for the checks that depend on Kubernetes and the Common SSO matrix.
 
 ### gwa CLI configuration
 

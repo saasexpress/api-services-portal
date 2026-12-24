@@ -1,0 +1,12 @@
+{
+  "devDependencies": {
+    "@keycloak/keycloak-admin-client": "26.0.6",
+    "@playwright/test": "^1.66.1",
+    "keycloak-connect": "26.1.1",
+    "node-fetch": "2.7.0",
+    "winston": "3.17.0"
+  },
+  "scripts": {
+    "test": "NODE_PATH=./node_modules LOG_LEVEL=error playwright test --workers=1"
+  }
+}

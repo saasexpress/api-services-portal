@@ -71,7 +71,8 @@ module.exports = {
               const allPermissionTickets: PermissionTicket[] = [];
               const permissionApi = new KeycloakPermissionTicketService(
                 envCtx.issuerEnvConfig.issuerUrl,
-                envCtx.accessToken
+                envCtx.accessToken,
+                envCtx.issuerEnvConfig.clientId
               );
               for (const resId of resourceIds) {
                 const resPerms = await permissionApi.listPermissions({
@@ -109,7 +110,8 @@ module.exports = {
 
               const permissionApi = new KeycloakPermissionTicketService(
                 envCtx.issuerEnvConfig.issuerUrl,
-                envCtx.accessToken
+                envCtx.accessToken,
+                envCtx.issuerEnvConfig.clientId
               );
               const params: PermissionTicketQuery = {
                 resourceId: args.resourceId,
@@ -239,11 +241,6 @@ module.exports = {
 
               // refresh the permissions for this user in TemporaryIdentity
               try {
-                logger.info(
-                  'User matching %s with %j',
-                  userId,
-                  context.req.user
-                );
                 if (userId === context.req.user.sub) {
                   const subjectToken =
                     context.req.headers['x-forwarded-access-token'];
@@ -253,7 +250,7 @@ module.exports = {
                     context.authedItem['namespace'],
                     subjectToken,
                     context.req.user.jti,
-                    context.req.user.sub,
+                    context.req.oauth_user?.jti ?? context.req.user.jti,
                     context.req.user.provider
                   );
                 }
@@ -319,7 +316,8 @@ module.exports = {
 
               const permissionApi = new KeycloakPermissionTicketService(
                 envCtx.openid.issuer,
-                envCtx.accessToken
+                envCtx.accessToken,
+                envCtx.issuerEnvConfig.clientId
               );
 
               for (const scope of args.scopes) {

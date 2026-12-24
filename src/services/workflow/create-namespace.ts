@@ -105,7 +105,8 @@ export async function CreateNamespace(
   if (isUserBasedResourceOwners(envCtx) == false) {
     const permissionApi = new KeycloakPermissionTicketService(
       envCtx.issuerEnvConfig.issuerUrl,
-      envCtx.accessToken
+      envCtx.accessToken,
+      envCtx.issuerEnvConfig.clientId
     );
     for (const scope of args.assignedScopes || [
       'Namespace.Manage',

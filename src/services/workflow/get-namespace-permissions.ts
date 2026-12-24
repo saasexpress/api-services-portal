@@ -1,3 +1,4 @@
+import { authzIssuer } from '../keycloak/authz-endpoint';
 import {
   KeycloakPermissionTicketService,
   KeycloakTokenService,
@@ -47,10 +48,14 @@ export async function getNamespacePermissions(
     envCtx.issuerEnvConfig.clientSecret!
   );
 
-  const permissionApi = new KeycloakPermissionTicketService(issuer, token);
+  const permissionApi = new KeycloakPermissionTicketService(
+    issuer,
+    token,
+    envCtx.issuerEnvConfig.clientId
+  );
 
   const svc = new UMAResourceRegistrationService(
-    issuer + '/authz/protection/resource_set',
+    authzIssuer(issuer, envCtx.issuerEnvConfig.clientId) + '/authz/protection/resource_set',
     token
   );
 

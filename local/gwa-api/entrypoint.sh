@@ -22,7 +22,7 @@ cat > "${CONFIG_PATH:-./config/default.json}" <<EOF
         "password": "$KC_PASSWORD"
     },
     "resourceAuthServer": {
-        "serverUrl": "$KC_SERVER_URL",
+        "serverUrl": "${AUTHZ_SERVER_URL:-$KC_SERVER_URL}",
         "realm": "$KC_REALM",
         "clientId": "$KC_RES_SVR_CLIENT_ID",
         "clientSecret": "$KC_RES_SVR_CLIENT_SECRET"

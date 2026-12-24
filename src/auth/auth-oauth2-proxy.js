@@ -389,7 +389,7 @@ class Oauth2ProxyAuthStrategy {
                     } }`,
         variables: {
           name,
-          userEmail,
+          email: userEmail,
           username,
           identityProvider,
           providerUserGuid,

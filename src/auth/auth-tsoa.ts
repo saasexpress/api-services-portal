@@ -31,7 +31,8 @@ let kcConfig: any = {
   secret: process.env.GWA_RES_SVR_CLIENT_SECRET,
   public: false,
   bearerOnly: true,
-  serverUrl: process.env.KEYCLOAK_AUTH_URL,
+  // This adapter is used only by the UMA enforcer. JWT verification stays on Keycloak.
+  serverUrl: process.env.AUTHZ_BASE_URL || process.env.KEYCLOAK_AUTH_URL,
   realm: process.env.KEYCLOAK_REALM,
   verifyTokenAudience: false,
 };

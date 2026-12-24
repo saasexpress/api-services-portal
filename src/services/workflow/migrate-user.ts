@@ -45,7 +45,8 @@ export const MigrateAuthzUser = async (
 
   const permissionApi = new KeycloakPermissionTicketService(
     envCtx.openid.issuer,
-    token
+    token,
+    envCtx.issuerEnvConfig.clientId
   );
 
   const userApi = new KeycloakUserService(envCtx.openid.issuer);

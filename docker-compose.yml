@@ -76,11 +76,57 @@ services:
       aps-net:
         aliases:
           - oauth2proxy.localtest.me
+  authz-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: local
+      POSTGRES_DB: authz
+    volumes:
+      - authz-data:/var/lib/postgresql/data
+    networks: [aps-net]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d authz']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  authz-cedar:
+    build: ./keycloak-authz-cedar
+    environment:
+      OIDC_ISSUER: http://keycloak.localtest.me:9081/auth/realms/master
+      GWA_RES_SVR_CLIENT_ID: gwa-api
+      GWA_RES_SVR_CLIENT_SECRET: 18900468-3db1-43f7-a8af-e75f079eb742
+      DATABASE_URL: postgres://postgres:local@authz-db/authz
+      CLIENT_UUID: c002b2b1-0ca8-4fd6-896e-6d2e3395a345
+      SERVICE_ACCOUNT_SUB: 08e76239-85ee-4d2b-ac51-1fe737496fe8
+      RPT_SIGNING_KEY: local-development-only-change-before-deployment
+      INITIAL_STATE: /seed.json
+    volumes:
+      - ./local/keycloak/cedar-seed.json:/seed.json:ro
+    depends_on:
+      authz-db:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', '/authz', 'healthcheck']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    ports: ['127.0.0.1:9082:8080']
+    networks: [aps-net]
   apsportal:
+    environment:
+      AUTHZ_BASE_URL: http://authz-cedar:8080
     container_name: apsportal
     image: apsportal:${APSPORTAL_TAG:-latest}
     depends_on:
-      - keycloak
+      keycloak:
+        condition: service_healthy
+      authz-cedar:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/']
+      interval: 5s
+      timeout: 4s
+      retries: 30
     build:
       context: .
       dockerfile: ./local/portal/Dockerfile.E2E
@@ -97,6 +143,11 @@ services:
   feeder:
     container_name: feeder
     image: feeder:latest
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:6000/health']
+      interval: 3s
+      timeout: 3s
+      retries: 20
     depends_on:
       - oauth2-proxy
     build:
@@ -133,7 +184,7 @@ services:
         - CMD
         - node
         - -e
-        - 'const s=require("node:net").connect(Number(process.env.PARTNER_PORT||3001),"127.0.0.1");s.setTimeout(2000);s.on("connect",()=>s.end());s.on("error",()=>process.exit(1));s.on("timeout",()=>process.exit(1));'
+        - 'require("node:net").connect(Number(process.env.PARTNER_PORT||3001),"127.0.0.1").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1)).setTimeout(2000,()=>process.exit(1))'
       interval: 5s
       timeout: 3s
       retries: 12
@@ -152,10 +203,13 @@ services:
     container_name: feeder-seeding
     image: feeder:latest
     command: ''
-    entrypoint: sh -c "chmod +x /tmp/init.sh && sh /tmp/init.sh"
+    entrypoint: ['sh', '/tmp/init.sh']
     restart: on-failure
     depends_on:
-      - feeder
+      feeder:
+        condition: service_healthy
+      apsportal:
+        condition: service_healthy
     volumes:
       - ./local/feeder-init:/tmp
     networks:
@@ -197,7 +251,7 @@ services:
       dockerfile: Dockerfile
   kong-migrations-up:
     image: kong:kong-local
-    command: kong migrations up && kong migrations finish
+    command: ['sh', '-ec', 'kong migrations up && kong migrations finish']
     depends_on:
       kong-db:
         condition: service_healthy
@@ -213,8 +267,8 @@ services:
     image: kong:kong-local
     container_name: kong
     depends_on:
-      - kong-migrations
-      - kong-migrations-up
+      kong-migrations-up:
+        condition: service_completed_successfully
     environment:
       <<: *common-variables
       KONG_DEBUG_LEVEL: debug
@@ -256,7 +310,12 @@ services:
   gwa-api:
     image: gwa-api:${GWA_API_TAG:-e2e}
     container_name: gwa-api
-    entrypoint: sh -c "chmod +x /tmp/gwa/entrypoint.sh && sh /tmp/gwa/entrypoint.sh"
+    environment:
+      AUTHZ_SERVER_URL: http://authz-cedar:8080/
+    depends_on:
+      authz-cedar:
+        condition: service_healthy
+    entrypoint: ['sh', '/tmp/gwa/entrypoint.sh']
     ports:
       - 2000:2000
     env_file:
@@ -295,6 +354,8 @@ services:
     depends_on:
       kong-db:
         condition: service_healthy
+      tls-cert-gen:
+        condition: service_completed_successfully
     environment:
       # sdx.Dockerfile defaults to role=data_plane (DB off); migrations need a
       # DB-backed role. This bootstraps the control plane's database.
@@ -463,9 +524,9 @@ services:
   cypress:
     image: aps-cypress-e2e:latest
     container_name: cypress-e2e
-    entrypoint: sh -c "chmod +x /tmp/entrypoint.sh && /tmp/entrypoint.sh"
+    entrypoint: ["bash", "/tmp/entrypoint.sh"]
     environment:
-      - BROWSER=edge
+      - BROWSER=${BROWSER:-}
       - CYPRESS_RECORD_KEY=${CY_RECORD_KEY:-}
       - CYPRESS_PROJECT_ID=${CY_PROJECT_ID:-}
       - RUN_ENV=${CY_EXECUTION_ENV:-}
@@ -477,7 +538,7 @@ services:
       - COMMIT_INFO_EMAIL=${CY_COMMIT_AUTHOR_EMAIL:-}
     depends_on:
       feeder-seeding:
-        condition: service_started
+        condition: service_completed_successfully
       provisioner:
         condition: service_healthy
     build:
@@ -673,5 +734,6 @@ networks:
     name: aps-net
 
 volumes:
+  authz-data: {}
   pgadmin-data: {}
   tls-certs: {}

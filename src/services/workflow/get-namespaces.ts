@@ -116,7 +116,7 @@ export async function getEnvironmentContext(
   const usesUma2 = isAuthzUsingUma2(prodEnv);
   const openid = await getOpenidFromIssuer(issuerEnvConfig.issuerUrl);
   const uma2 = usesUma2
-    ? await getUma2FromIssuer(issuerEnvConfig.issuerUrl)
+    ? await getUma2FromIssuer(issuerEnvConfig.issuerUrl, issuerEnvConfig.clientId)
     : null;
   const subjectToken = withSubject ? getSubjectToken(context.req) : null;
   const subjectUuid = withSubject ? context.req.user.sub : null;
@@ -169,7 +169,7 @@ export async function getNamespaceResourceSetDetails(
       ],
     },
   ]);
-  const tokenApi = new UMA2TokenService(envCtx.uma2.token_endpoint);
+  const tokenApi = new UMA2TokenService(envCtx.uma2.uma_token_endpoint || envCtx.uma2.token_endpoint);
   const allowedResources = await tokenApi.getPermittedResourcesUsingTicket(
     envCtx.subjectToken,
     permTicket
@@ -211,7 +211,7 @@ async function getPermittedResourceIds(
       resource_scopes: scopes,
     },
   ]);
-  const tokenApi = new UMA2TokenService(envCtx.uma2.token_endpoint);
+  const tokenApi = new UMA2TokenService(envCtx.uma2.uma_token_endpoint || envCtx.uma2.token_endpoint);
   const allowedResources = await tokenApi.getPermittedResourcesUsingTicket(
     envCtx.subjectToken,
     permTicket
@@ -249,7 +249,7 @@ export async function getResourceServerContext(
     return null;
   }
   const uma2 = usesUma2
-    ? await getUma2FromIssuer(issuerEnvConfig.issuerUrl)
+    ? await getUma2FromIssuer(issuerEnvConfig.issuerUrl, issuerEnvConfig.clientId)
     : null;
 
   return {

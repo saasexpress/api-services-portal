@@ -71,6 +71,11 @@ export class OrgAuthzService {
 
     const res = await svc.findResourceByName(resourceName);
     if (res) {
+      // Older org units predate System.Manage. Register missing scopes before
+      // creating role permissions, preserving existing scopes and grants.
+      if (type === 'organization') {
+        await svc.ensureResourceScopes(res, AllOrgAuthzScopes);
+      }
       logger.debug(
         "[createIfMissingResource] '%s' already exists",
         resourceName

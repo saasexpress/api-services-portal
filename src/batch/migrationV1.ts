@@ -82,7 +82,7 @@ export class MigrationFromV1 {
     );
 
     const kcprotectApi = new UMAResourceRegistrationService(
-      tokenResult.issuer,
+      tokenResult.resourceRegistrationEndpoint,
       tokenResult.accessToken
     );
     const resOwnerResourceIds = await kcprotectApi.listResources({

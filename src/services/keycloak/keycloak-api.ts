@@ -1,3 +1,4 @@
+import { authzIssuer } from './authz-endpoint';
 import fetch from 'node-fetch';
 import { checkStatus } from '../checkStatus';
 import { logger } from '../../logger';
@@ -8,6 +9,7 @@ export interface OpenidWellKnown {
 }
 
 export interface Uma2WellKnown {
+  uma_token_endpoint?: string;
   issuer: string; // Frontend URL
   token_endpoint: string; // Requested URL
   resource_registration_endpoint: string; // Frontend URL
@@ -65,7 +67,20 @@ export async function getOpenidFromIssuer(
   return result;
 }
 
-export async function getUma2FromIssuer(url: string): Promise<Uma2WellKnown> {
+export async function getUma2FromIssuer(url: string, clientId?: string): Promise<Uma2WellKnown> {
+  const target = authzIssuer(url, clientId);
+  if (target !== url) {
+    const oidc = await getOpenidFromIssuer(url);
+    if (!oidc) throw new Error('Keycloak discovery failed');
+    return {
+      issuer: oidc.issuer,
+      token_endpoint: oidc.token_endpoint,
+      uma_token_endpoint: target + '/protocol/openid-connect/token',
+      resource_registration_endpoint: target + '/authz/protection/resource_set',
+      permission_endpoint: target + '/authz/protection/permission',
+      policy_endpoint: target + '/authz/protection/uma-policy',
+    };
+  }
   const cached = uma2Cache.get(url);
   if (cached && cached.expiresAt > Date.now()) {
     return cached.value;

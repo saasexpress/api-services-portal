@@ -1,3 +1,4 @@
+import { authzAdmin } from './authz-endpoint';
 import { strict as assert } from 'assert';
 import { Logger } from '../../logger';
 import KeycloakAdminClient from '@keycloak/keycloak-admin-client';
@@ -28,7 +29,7 @@ export class KeycloakClientPolicyService {
   }
 
   public useAdminClient(_kcAdminClient: KeycloakAdminClient) {
-    this.kcAdminClient = _kcAdminClient;
+    this.kcAdminClient = authzAdmin(_kcAdminClient);
     return this;
   }
 
@@ -48,6 +49,7 @@ export class KeycloakClientPolicyService {
         logger.error('[login] Login failed %s', err);
         throw err;
       });
+    this.kcAdminClient = authzAdmin(this.kcAdminClient);
     return this;
   }
 

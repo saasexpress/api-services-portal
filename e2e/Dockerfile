@@ -2,12 +2,13 @@ FROM cypress/included:13.17.0
 
 # Copy of the source for code coverage analysis
 WORKDIR /app
-COPY src/. ./
+COPY src/package.json src/package-lock.json ./
 
 RUN --mount=type=secret,id=npm_token \
   ( [ ! -s /run/secrets/npm_token ] || npm config set //registry.npmjs.org/:_authToken="$(cat /run/secrets/npm_token)" ) && \
-  npm install --legacy-peer-deps
+  npm ci --legacy-peer-deps --no-audit && rm -f "$HOME/.npmrc"
 
+COPY src/. ./
 RUN npx nyc instrument --compact=false . --in-place
 
 # Common SSO task runs the provisioner against isolated HTTP fixtures.
@@ -15,7 +16,7 @@ WORKDIR /provisioner-api
 COPY provisioner-api/package.json provisioner-api/package-lock.json ./
 RUN --mount=type=secret,id=npm_token \
   ( [ ! -s /run/secrets/npm_token ] || npm config set //registry.npmjs.org/:_authToken="$(cat /run/secrets/npm_token)" ) && \
-  npm ci
+  npm ci --no-audit && rm -f "$HOME/.npmrc"
 COPY provisioner-api/tsconfig.json ./
 COPY provisioner-api/src ./src
 COPY provisioner-api/test-support ./test-support
@@ -28,16 +29,16 @@ COPY e2e/package.json /e2e
 COPY e2e/package-lock.json /e2e
 RUN --mount=type=secret,id=npm_token \
   ( [ ! -s /run/secrets/npm_token ] || npm config set //registry.npmjs.org/:_authToken="$(cat /run/secrets/npm_token)" ) && \
-  npm install
+  npm ci --no-audit && rm -f "$HOME/.npmrc"
 
 COPY e2e/cypress.config.ts /e2e
 COPY e2e/tsconfig.json /e2e
-COPY e2e/*.yml /e2e
 COPY e2e/entrypoint.sh /tmp
 ADD e2e/cypress /e2e/cypress
 
-RUN curl -v -L -O https://github.com/bcgov/gwa-cli/releases/latest/download/gwa_Linux_x86_64.tgz \
- && tar -xzf gwa_Linux_x86_64.tgz \
- && mv gwa /usr/local/bin/.
+RUN case "$(uname -m)" in aarch64) arch=arm64 ;; x86_64) arch=x86_64 ;; *) exit 1 ;; esac \
+ && curl -fsSL --retry 3 "https://github.com/bcgov/gwa-cli/releases/latest/download/gwa_Linux_${arch}.tgz" -o /tmp/gwa.tgz \
+ && tar -xzf /tmp/gwa.tgz -C /usr/local/bin gwa \
+ && rm /tmp/gwa.tgz
 
 ENTRYPOINT ["npm", "run", "cy:run:html"]

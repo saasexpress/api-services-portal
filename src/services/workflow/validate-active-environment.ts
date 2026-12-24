@@ -87,13 +87,14 @@ export const ValidateActiveEnvironment = async (
         );
       }
 
-      const issuer =
-        'credentialIssuer' in resolvedData
-          ? await lookupCredentialIssuerById(
-              context,
-              `${resolvedData.credentialIssuer}`
-            )
-          : envServices.credentialIssuer;
+      // Clearing an optional issuer must not query the integer ID column
+      // with the literal string "null". An omitted field keeps its old value.
+      let issuer = envServices.credentialIssuer;
+      if ('credentialIssuer' in resolvedData) {
+        issuer = resolvedData.credentialIssuer == null
+          ? null
+          : await lookupCredentialIssuerById(context, String(resolvedData.credentialIssuer));
+      }
 
       const resolvedServices =
         'services' in resolvedData

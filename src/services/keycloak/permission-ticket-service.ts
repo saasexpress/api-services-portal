@@ -1,3 +1,4 @@
+import { authzIssuer } from './authz-endpoint';
 import { checkStatus } from '../checkStatus';
 import fetch from 'node-fetch';
 import { logger } from '../../logger';
@@ -41,8 +42,8 @@ export class KeycloakPermissionTicketService {
   private issuerUrl: string;
   private accessToken: string;
 
-  constructor(issuerUrl: string, accessToken: string) {
-    this.issuerUrl = issuerUrl;
+  constructor(issuerUrl: string, accessToken: string, clientId?: string) {
+    this.issuerUrl = authzIssuer(issuerUrl, clientId);
     this.accessToken = accessToken;
   }
 
