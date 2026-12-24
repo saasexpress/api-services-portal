@@ -76,27 +76,66 @@ services:
       aps-net:
         aliases:
           - oauth2proxy.localtest.me
-  apsportal:
-    container_name: apsportal
-    image: apsportal:${APSPORTAL_TAG:-latest}
+  portal-ui:
+    image: portal-ui:${APSPORTAL_TAG:-dev}
     depends_on:
-      - keycloak
+      keycloak:
+        condition: service_healthy
     build:
       context: .
       dockerfile: ./local/portal/Dockerfile.E2E
       secrets:
         - npm_token
-    env_file:
-      - .env.local
+    environment:
+      SSR_API_ROOT: http://apsportal:3002
+      NEXT_PUBLIC_API_ROOT: ${NEXT_PUBLIC_API_ROOT:-http://oauth2proxy.localtest.me:4180}
+      NEXT_PUBLIC_GRAFANA_URL: ${NEXT_PUBLIC_GRAFANA_URL:-}
+    networks: [aps-net]
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/']
+      interval: 5s
+      timeout: 4s
+      retries: 40
+  apsportal:
+    container_name: apsportal
+    image: portal-backend:dev
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      portal-ui:
+        condition: service_healthy
+    env_file: [.env.local]
+    environment:
+      PORTAL_UI_URL: http://portal-ui:3000
+      # The legacy internal URL includes /feed. Only publish the public listener.
+      FEED_ADDR: ":3000"
+      PORTAL_ADDR: ":3002"
+      SDX_KONG_ADMIN_URL: http://kong-sdx-control.localtest.me:8001
+      KONG_LIMIT_REDIS_HOST: redis-master
+      KONG_LIMIT_REDIS_PASSWORD: s3cr3t
+      PORTAL_JWKS_ORIGINS: http://cypress-jwks-url.localtest.me:3500
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3002/health']
+      interval: 3s
+      timeout: 3s
+      retries: 20
     ports:
-      - 3000:3000
+      - 3000:3002
     networks:
       aps-net:
         aliases:
           - apsportal.localtest.me
   feeder:
+    environment:
+      DESTINATION_URL: http://apsportal:3000
     container_name: feeder
     image: feeder:latest
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:6000/health']
+      interval: 3s
+      timeout: 3s
+      retries: 20
     depends_on:
       - oauth2-proxy
     build:
@@ -133,7 +172,7 @@ services:
         - CMD
         - node
         - -e
-        - 'const s=require("node:net").connect(Number(process.env.PARTNER_PORT||3001),"127.0.0.1");s.setTimeout(2000);s.on("connect",()=>s.end());s.on("error",()=>process.exit(1));s.on("timeout",()=>process.exit(1));'
+        - 'require("node:net").connect(Number(process.env.PARTNER_PORT||3001),"127.0.0.1").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1)).setTimeout(2000,()=>process.exit(1))'
       interval: 5s
       timeout: 3s
       retries: 12
@@ -152,10 +191,13 @@ services:
     container_name: feeder-seeding
     image: feeder:latest
     command: ''
-    entrypoint: sh -c "chmod +x /tmp/init.sh && sh /tmp/init.sh"
+    entrypoint: ['sh', '/tmp/init.sh']
     restart: on-failure
     depends_on:
-      - feeder
+      feeder:
+        condition: service_healthy
+      apsportal:
+        condition: service_healthy
     volumes:
       - ./local/feeder-init:/tmp
     networks:
@@ -174,7 +216,7 @@ services:
       - ./local/db/database-init.sql:/docker-entrypoint-initdb.d/1-init.sql
       - ./local/db/keystone-init.sql:/docker-entrypoint-initdb.d/2-init.sql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -197,7 +239,7 @@ services:
       dockerfile: Dockerfile
   kong-migrations-up:
     image: kong:kong-local
-    command: kong migrations up && kong migrations finish
+    command: ['sh', '-ec', 'kong migrations up && kong migrations finish']
     depends_on:
       kong-db:
         condition: service_healthy
@@ -213,8 +255,8 @@ services:
     image: kong:kong-local
     container_name: kong
     depends_on:
-      - kong-migrations
-      - kong-migrations-up
+      kong-migrations-up:
+        condition: service_completed_successfully
     environment:
       <<: *common-variables
       KONG_DEBUG_LEVEL: debug
@@ -295,6 +337,8 @@ services:
     depends_on:
       kong-db:
         condition: service_healthy
+      tls-cert-gen:
+        condition: service_completed_successfully
     environment:
       # sdx.Dockerfile defaults to role=data_plane (DB off); migrations need a
       # DB-backed role. This bootstraps the control plane's database.
