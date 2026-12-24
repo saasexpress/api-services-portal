@@ -2,9 +2,13 @@
 {{- default (printf "%s-credentials" .Release.Name) .Values.credentialsSecret -}}
 {{- end -}}
 
+{{- define "portal.keycloakHost" -}}
+{{- default (printf "%s-keycloak" .Release.Name) .Values.keycloak.hostname -}}
+{{- end -}}
+
 {{- define "portal.issuer" -}}
 {{- if .Values.keycloak.enabled -}}
-{{- printf "http://%s-keycloak:%v/auth/realms/%s" .Release.Name .Values.keycloak.port .Values.keycloak.realm -}}
+{{- printf "http://%s:%v/auth/realms/%s" (include "portal.keycloakHost" .) .Values.keycloak.port .Values.keycloak.realm -}}
 {{- else -}}
 {{- required "Set keycloak.issuer for external Keycloak" .Values.keycloak.issuer | trimSuffix "/" -}}
 {{- end -}}
@@ -20,6 +24,10 @@
 
 {{- define "portal.pod" -}}
 automountServiceAccountToken: false
+{{- with .Values.hostAliases }}
+hostAliases:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
 {{- with .Values.imagePullSecrets }}
 imagePullSecrets:
   {{- toYaml . | nindent 2 }}

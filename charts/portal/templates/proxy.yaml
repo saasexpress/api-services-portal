@@ -27,6 +27,11 @@ data:
         values: [{claim: user}]
       - name: X-Forwarded-Email
         values: [{claim: email}]
+    {{- if .Values.sandbox.enabled }}
+    injectResponseHeaders:
+      - name: X-Auth-Request-Access-Token
+        values: [{claim: access_token}]
+    {{- end }}
     providers:
       - id: portal
         provider: oidc

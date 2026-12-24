@@ -29,6 +29,7 @@ interface ApsTableProps extends Omit<TableProps, 'children'> {
   children: (d: unknown, index: number) => React.ReactElement;
   columns: Column[];
   data: unknown[];
+  rowKey?: string;
   defaultSortKey?: string;
   emptyView?: React.ReactNode;
   isUpdating?: boolean;
@@ -39,6 +40,7 @@ const ApsTable: React.FC<ApsTableProps> = ({
   children,
   columns,
   data,
+  rowKey,
   defaultSortKey,
   emptyView,
   isUpdating,
@@ -199,7 +201,7 @@ const ApsTable: React.FC<ApsTableProps> = ({
         {!isUpdating &&
           sorted.map((d, index) =>
             React.cloneElement(children(d, index), {
-              key: uid(d),
+              key: rowKey ? (d as Record<string, React.Key>)[rowKey] : uid(d),
             })
           )}
       </Tbody>

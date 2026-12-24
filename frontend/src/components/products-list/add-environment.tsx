@@ -7,6 +7,7 @@ import {
   MenuItem,
   useToast,
 } from '@chakra-ui/react';
+import { FaPlusCircle } from 'react-icons/fa';
 import { QueryKey, useQueryClient } from 'react-query';
 import { useApiMutation } from '@/shared/services/api';
 import kebabCase from 'lodash/kebabCase';
@@ -21,7 +22,6 @@ const options: { name: string; value: string }[] = [
 ];
 
 interface AddEnvironmentProps {
-  children: React.ReactNode;
   environments: string[];
   productId: string;
   productName: string;
@@ -29,7 +29,6 @@ interface AddEnvironmentProps {
 }
 
 const AddEnvironment: React.FC<AddEnvironmentProps> = ({
-  children,
   environments,
   productId,
   productName,
@@ -45,7 +44,7 @@ const AddEnvironment: React.FC<AddEnvironmentProps> = ({
   const onSelect = (value: string) => async () => {
     try {
       await mutate.mutateAsync({ product: productId, name: value });
-      client.invalidateQueries(productQueryKey);
+      await client.invalidateQueries(productQueryKey);
       toast({
         title: 'Environment added',
         description: 'You may now configure it. By default it is not enabled.',
@@ -63,7 +62,7 @@ const AddEnvironment: React.FC<AddEnvironmentProps> = ({
   };
 
   return (
-    <Menu>
+    <Menu isLazy>
       <MenuButton
         as={Button}
         isDisabled={availableOptions.length === 0}
@@ -72,12 +71,13 @@ const AddEnvironment: React.FC<AddEnvironmentProps> = ({
             ? 'Available environments limit reached'
             : 'Add environment'
         }
-        variant="unstyled"
+        leftIcon={<FaPlusCircle />}
+        variant="ghost"
         data-testid={`${kebabCase(productName)}-add-env-btn`}
       >
-        {children}
+        Add Env
       </MenuButton>
-      <MenuList>
+      <MenuList motionProps={{ transition: { duration: 0 } }}>
         {availableOptions.map((e) => (
           <MenuItem
             key={e.value}

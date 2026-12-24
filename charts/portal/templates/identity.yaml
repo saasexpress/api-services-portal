@@ -22,7 +22,7 @@ spec:
           env:
             - {name: KC_HTTP_PORT, value: {{ .Values.keycloak.port | quote }}}
             - name: KC_HOSTNAME
-              value: http://{{ .Release.Name }}-keycloak:{{ .Values.keycloak.port }}/auth
+              value: http://{{ include "portal.keycloakHost" . }}:{{ .Values.keycloak.port }}/auth
             - {name: KC_DB, value: postgres}
             - {name: KC_DB_USERNAME, value: keycloak}
             {{- include "portal.env" (list . "KC_DB_URL" "keycloak-jdbc-url") | nindent 12 }}

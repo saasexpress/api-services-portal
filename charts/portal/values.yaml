@@ -2,6 +2,7 @@
 portalUrl: http://localhost:14180
 credentialsSecret: ""
 imagePullSecrets: []
+hostAliases: []
 frontend:
   replicaCount: 1
   image:
@@ -40,6 +41,7 @@ keycloak:
   clientId: aps-portal
   # Set to the externally reachable issuer when disabling bundled Keycloak.
   issuer: ""
+  hostname: ""
   port: 19081
   realmSecret: ""
 oauthProxy:

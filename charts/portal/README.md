@@ -100,3 +100,17 @@ Create the credentials Secret before installing. Its default name is `<release>-
 | `keycloak-jdbc-url`, `keycloak-password` | Only for bundled Keycloak. Its realm import Secret defaults to `<release>-realm`. |
 
 Use the [database migration CLI](../../backend/README.md) for an existing Portal and the [Cedar migration CLI](https://github.com/saasexpress/api-services-portal/blob/b43ba9529fffe010f2db4348de377003877b99d3/keycloak-authz-cedar/tools/README.md) for authorization state. No migration runs automatically. For a fresh Cedar tenant, an optional `cedar.seedSecret` supplies `seed.json` on first startup. Without a seed or import, a new tenant has no grants. Restart affected workloads after rotating credentials.
+
+## Full Cypress regression on kind
+
+On Linux with rootless Podman, run `KIND_EXPERIMENTAL_PROVIDER=podman deploy/kind/up.sh` first to build and load the local images. Use the repository's local Compose fixtures on the `aps-net` network, including Mailpit, the OAS validator, JWKS, Common SSO, STEP and upstream mocks, SDX control and edge, provisioner and SDX UI. Use fresh test fixtures. The suite mutates shared mock and SDX data, so avoid concurrent runs. The host kubectl binary must run in Alpine and match the host architecture.
+
+Provide a local Cypress image built from `e2e/Dockerfile` with the matching GWA CLI and provisioner harness. Run from the repository root with the image name set as needed.
+
+```sh
+APS_CYPRESS_IMAGE=localhost/aps-cypress-e2e python3 deploy/kind/cypress.py
+```
+
+The runner installs a separate release in a fresh namespace on `kind-aps-chart`. The runner and its dedicated provisioner and SDX UI clients share loopback forwards to the release. Host aliases route the fixed Keycloak issuer back to the in-cluster service. The Portal, OAuth proxy, Keycloak, Cedar, PostgreSQL, Redis, Kong, Gateway Admin API and feeder all run in kind. External fixtures remain in Podman. The sandbox proxy returns the session access token required by the GWA CLI. Only this regression profile uses the test realm and Redis fixture credentials. Keep it isolated.
+
+Cypress runs the full configured spec list from a disposable copy of Git HEAD with Electron over HTTP. The optional Astra scanner is disabled. Reports and screenshots remain in the printed results directory. The runner propagates failures and removes its temporary namespace and containers on exit. Rebuild the local images after application changes.

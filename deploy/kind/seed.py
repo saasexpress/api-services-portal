@@ -13,7 +13,7 @@ secret = base64.b64decode(subprocess.check_output(cmd + [
 ])).decode()
 root = Path(__file__).resolve().parents[2] / "local/feeder-init"
 for name in re.findall(r"^\s*curl .*?yaml=@([\w-]+\.yaml)", (root / "init.sh").read_text(), re.M):
-    content = (root / name).read_text().replace("keycloak.localtest.me:9081", "aps-keycloak:19081")
+    content = (root / name).read_text().replace("keycloak.localtest.me:9081", "keycloak.localtest.me:9081" if os.environ.get("APS_CYPRESS") == "1" else "aps-keycloak:19081")
     content = re.sub(r"(?m)^(\s*clientSecret:) .*", rf"\1 {secret}", content)
     subprocess.run(cmd + ["exec", "-i", "deploy/aps-portal", "-c", "feeder", "--",
                           "curl", "-fsS", "-o", "/dev/null", "-F", "yaml=@-;filename=data.yaml",

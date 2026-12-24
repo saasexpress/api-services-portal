@@ -2,9 +2,7 @@ import * as React from 'react';
 import { useApi, useApiMutation } from '@/shared/services/api';
 import {
   Box,
-  Button,
   Flex,
-  Icon,
   Link,
   Tag,
   Text,
@@ -14,7 +12,6 @@ import {
 import EmptyPane from '@/components/empty-pane';
 import { gql } from 'graphql-request';
 import NewProduct from '@/components/new-product';
-import { FaPlusCircle } from 'react-icons/fa';
 import { Tr, Td } from '@chakra-ui/react';
 import Table from '@/components/table';
 import { getFlowText } from '@/shared/services/utils';
@@ -60,22 +57,7 @@ const ProductsList: React.FC<ProductsListProps> = ({ queryKey }) => {
                 environments={d.environments.map((d) => d.name)}
                 productName={d.name}
                 productQueryKey={queryKey}
-              >
-                <Button
-                  leftIcon={<Icon as={FaPlusCircle} mr={2} />}
-                  variant="ghost"
-                  sx={{
-                    _active: {
-                      boxShadow: 'none',
-                    },
-                    _focus: {
-                      boxShadow: 'none',
-                    },
-                  }}
-                >
-                  Add Env
-                </Button>
-              </AddEnvironment>
+              />
               <EditProduct data={d} queryKey={queryKey} />
             </>
           }
@@ -104,6 +86,7 @@ const ProductsList: React.FC<ProductsListProps> = ({ queryKey }) => {
           {d.environments.length > 0 && (
             <Table
               sortable
+              rowKey="id"
               data-testid={`${kebabCase(d.name)}-table`}
               data={d.environments}
               columns={[
@@ -114,8 +97,8 @@ const ProductsList: React.FC<ProductsListProps> = ({ queryKey }) => {
                 { name: '', key: 'id' },
               ]}
             >
-              {(item: Environment, index) => (
-                <Tr key={index}>
+              {(item: Environment) => (
+                <Tr>
                   <Td>
                     <Flex align="center">
                       {item.active ? (
