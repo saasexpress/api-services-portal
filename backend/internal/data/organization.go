@@ -30,7 +30,7 @@ func (k Keycloak) Assign(ctx context.Context, pat string, g Group, org, unit str
 	if len(clients) != 1 || clients[0].ClientID != k.Client {
 		return errors.New("unknown resource server")
 	}
-	base := k.admin() + "/clients/" + clients[0].ID + "/authz/resource-server"
+	base := k.authorizationAdmin() + "/clients/" + clients[0].ID + "/authz/resource-server"
 	role := "organization-admin"
 	policyName := "group-" + role + "-ca.bc.gov-" + org + "-" + unit + "-policy"
 	var policy struct{ ID, Name, Type string }
@@ -171,7 +171,7 @@ func (k Keycloak) Unassign(ctx context.Context, pat string, g Group) error {
 	if len(clients) != 1 || clients[0].ClientID != k.Client || clients[0].ID == "" || g.ID == "" {
 		return ErrRequest
 	}
-	base := k.admin() + "/clients/" + url.PathEscape(clients[0].ID) + "/authz/resource-server/permission"
+	base := k.authorizationAdmin() + "/clients/" + url.PathEscape(clients[0].ID) + "/authz/resource-server/permission"
 	name := "Access to '" + g.Name + "' services for role organization-admin"
 	var policies []struct{ ID, Name, Type string }
 	if err := call(ctx, "GET", base+"?name="+url.QueryEscape(name), pat, nil, &policies); err != nil {

@@ -1,0 +1,489 @@
+{
+  "Resources": [
+    {
+      "name": "Default Resource",
+      "type": "urn:gwa-api:resources:default",
+      "ownerManagedAccess": false,
+      "attributes": {},
+      "_id": "054b9d22-ce05-4b1c-86bf-424eb7f3ca13",
+      "uris": [
+        "/*"
+      ],
+      "owner": {
+        "id": "c002b2b1-0ca8-4fd6-896e-6d2e3395a345",
+        "name": "gwa-api"
+      },
+      "resource_scopes": []
+    },
+    {
+      "name": "platform1",
+      "type": "namespace",
+      "ownerManagedAccess": true,
+      "attributes": {},
+      "_id": "fa9f93b8-b1c1-45ab-ad65-672befbdaedc",
+      "uris": [],
+      "owner": {
+        "id": "c002b2b1-0ca8-4fd6-896e-6d2e3395a345",
+        "name": "gwa-api"
+      },
+      "resource_scopes": [
+        {
+          "id": "a4d424c9-7331-4715-96a9-ecfd1dd0cf2c",
+          "name": "GatewayConfig.Publish"
+        },
+        {
+          "id": "6871ce8b-5d5f-455b-86ff-7cf5940930eb",
+          "name": "Namespace.Manage"
+        },
+        {
+          "id": "fd403d7f-1dfb-4673-8ab3-5e1ff7797b35",
+          "name": "Access.Manage"
+        },
+        {
+          "id": "0f98e35d-c2c3-4781-bf85-478bf06cfa24",
+          "name": "Content.Publish"
+        },
+        {
+          "id": "0006d34f-1416-4ffb-ad1f-39ebf63f9556",
+          "name": "Namespace.View"
+        },
+        {
+          "id": "dfc132ca-aa87-40b5-bc33-3e972a88f638",
+          "name": "CredentialIssuer.Admin"
+        }
+      ]
+    },
+    {
+      "name": "platform2",
+      "type": "namespace",
+      "ownerManagedAccess": true,
+      "attributes": {},
+      "_id": "c6ad734c-6d8f-4b90-bcf9-cb9c19eadc22",
+      "uris": [],
+      "owner": {
+        "id": "c002b2b1-0ca8-4fd6-896e-6d2e3395a345",
+        "name": "gwa-api"
+      },
+      "resource_scopes": [
+        {
+          "id": "a4d424c9-7331-4715-96a9-ecfd1dd0cf2c",
+          "name": "GatewayConfig.Publish"
+        },
+        {
+          "id": "6871ce8b-5d5f-455b-86ff-7cf5940930eb",
+          "name": "Namespace.Manage"
+        },
+        {
+          "id": "fd403d7f-1dfb-4673-8ab3-5e1ff7797b35",
+          "name": "Access.Manage"
+        },
+        {
+          "id": "0f98e35d-c2c3-4781-bf85-478bf06cfa24",
+          "name": "Content.Publish"
+        },
+        {
+          "id": "0006d34f-1416-4ffb-ad1f-39ebf63f9556",
+          "name": "Namespace.View"
+        },
+        {
+          "id": "dfc132ca-aa87-40b5-bc33-3e972a88f638",
+          "name": "CredentialIssuer.Admin"
+        }
+      ]
+    },
+    {
+      "name": "platform",
+      "type": "namespace",
+      "ownerManagedAccess": true,
+      "attributes": {},
+      "_id": "501a70b7-546a-43f3-8992-a4c170f0bab7",
+      "uris": [],
+      "owner": {
+        "id": "c002b2b1-0ca8-4fd6-896e-6d2e3395a345",
+        "name": "gwa-api"
+      },
+      "resource_scopes": [
+        {
+          "id": "a4d424c9-7331-4715-96a9-ecfd1dd0cf2c",
+          "name": "GatewayConfig.Publish"
+        },
+        {
+          "id": "6871ce8b-5d5f-455b-86ff-7cf5940930eb",
+          "name": "Namespace.Manage"
+        },
+        {
+          "id": "fd403d7f-1dfb-4673-8ab3-5e1ff7797b35",
+          "name": "Access.Manage"
+        },
+        {
+          "id": "0f98e35d-c2c3-4781-bf85-478bf06cfa24",
+          "name": "Content.Publish"
+        },
+        {
+          "id": "0006d34f-1416-4ffb-ad1f-39ebf63f9556",
+          "name": "Namespace.View"
+        },
+        {
+          "id": "dfc132ca-aa87-40b5-bc33-3e972a88f638",
+          "name": "CredentialIssuer.Admin"
+        }
+      ]
+    },
+    {
+      "name": "org/ca.bc.gov",
+      "type": "organization",
+      "ownerManagedAccess": true,
+      "displayName": "org/ca.bc.gov",
+      "attributes": {},
+      "_id": "228c26be-3ef4-43d6-92ec-8441ebf5887c",
+      "uris": [],
+      "owner": {
+        "id": "c002b2b1-0ca8-4fd6-896e-6d2e3395a345",
+        "name": "gwa-api"
+      },
+      "resource_scopes": [
+        {
+          "id": "95893c25-6b83-4e59-9518-a25568d95542",
+          "name": "GroupAccess.Manage",
+          "iconUri": "",
+          "displayName": "GroupAccess.Manage"
+        }
+      ]
+    },
+    {
+      "name": "org/ministry-of-health",
+      "type": "organization",
+      "ownerManagedAccess": true,
+      "attributes": {},
+      "_id": "2367ab08-6c6e-42e4-b1db-3a86de3a028d",
+      "uris": [],
+      "owner": {
+        "id": "c002b2b1-0ca8-4fd6-896e-6d2e3395a345",
+        "name": "gwa-api"
+      },
+      "resource_scopes": [
+        {
+          "id": "95893c25-6b83-4e59-9518-a25568d95542",
+          "name": "GroupAccess.Manage",
+          "iconUri": "",
+          "displayName": "GroupAccess.Manage"
+        },
+        {
+          "id": "b0b007b1-1ecb-4b3f-9f0c-41b3fa34754c",
+          "name": "Dataset.Manage"
+        },
+        {
+          "id": "f3bf8d43-54a4-4594-aeea-f61b99411f92",
+          "name": "Namespace.Assign"
+        },
+        {
+          "id": "96c2df8d-9cdc-4437-8a89-6a390cc142a2",
+          "name": "System.Manage"
+        }
+      ]
+    },
+    {
+      "name": "org/planning-and-innovation-division",
+      "type": "organization",
+      "ownerManagedAccess": true,
+      "attributes": {},
+      "_id": "032644b7-a3a0-489e-bda3-193bd14d861a",
+      "uris": [],
+      "owner": {
+        "id": "c002b2b1-0ca8-4fd6-896e-6d2e3395a345",
+        "name": "gwa-api"
+      },
+      "resource_scopes": [
+        {
+          "id": "95893c25-6b83-4e59-9518-a25568d95542",
+          "name": "GroupAccess.Manage",
+          "iconUri": "",
+          "displayName": "GroupAccess.Manage"
+        },
+        {
+          "id": "b0b007b1-1ecb-4b3f-9f0c-41b3fa34754c",
+          "name": "Dataset.Manage"
+        },
+        {
+          "id": "f3bf8d43-54a4-4594-aeea-f61b99411f92",
+          "name": "Namespace.Assign"
+        }
+      ]
+    }
+  ],
+  "Scopes": [
+    {
+      "id": "6871ce8b-5d5f-455b-86ff-7cf5940930eb",
+      "name": "Namespace.Manage"
+    },
+    {
+      "id": "0006d34f-1416-4ffb-ad1f-39ebf63f9556",
+      "name": "Namespace.View"
+    },
+    {
+      "id": "a4d424c9-7331-4715-96a9-ecfd1dd0cf2c",
+      "name": "GatewayConfig.Publish"
+    },
+    {
+      "id": "fd403d7f-1dfb-4673-8ab3-5e1ff7797b35",
+      "name": "Access.Manage"
+    },
+    {
+      "id": "0f98e35d-c2c3-4781-bf85-478bf06cfa24",
+      "name": "Content.Publish"
+    },
+    {
+      "id": "dfc132ca-aa87-40b5-bc33-3e972a88f638",
+      "name": "CredentialIssuer.Admin"
+    },
+    {
+      "id": "95893c25-6b83-4e59-9518-a25568d95542",
+      "name": "GroupAccess.Manage",
+      "iconUri": "",
+      "displayName": "GroupAccess.Manage"
+    },
+    {
+      "id": "b0b007b1-1ecb-4b3f-9f0c-41b3fa34754c",
+      "name": "Dataset.Manage"
+    },
+    {
+      "id": "f3bf8d43-54a4-4594-aeea-f61b99411f92",
+      "name": "Namespace.Assign"
+    },
+    {
+      "id": "96c2df8d-9cdc-4437-8a89-6a390cc142a2",
+      "name": "System.Manage"
+    }
+  ],
+  "Policies": [
+    {
+      "id": "ca06ef6c-d7f8-42c9-b0d6-0c9be85c1cc1",
+      "name": "janis",
+      "type": "user",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "users": [
+        "bf498a7b-b6e0-49bb-9ea8-0241d7792fe2"
+      ]
+    },
+    {
+      "id": "ca848ff4-76b0-4f2d-afe9-7dfd77467fcb",
+      "name": "group-system-admin-ca.bc.gov-policy",
+      "description": "Group '/system-admin' / 'ca.bc.gov' Policy",
+      "type": "group",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "groups": [
+        {
+          "id": "1f434902-eda6-4d6a-a366-2dbfdbf3866c"
+        },
+        {
+          "id": "6f0b857d-3951-444d-823e-193bf9f12f67"
+        }
+      ]
+    },
+    {
+      "id": "6a49c571-fbbb-4f86-a72a-c1591a446bb3",
+      "name": "group-system-admin-ca.bc.gov-ministry-of-health-policy",
+      "description": "Group '/system-admin/ca.bc.gov' / 'ministry-of-health' Policy",
+      "type": "group",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "groups": [
+        {
+          "id": "7f1b0078-fb8c-4ce9-aa50-06a690360508"
+        },
+        {
+          "id": "1f434902-eda6-4d6a-a366-2dbfdbf3866c"
+        },
+        {
+          "id": "6f0b857d-3951-444d-823e-193bf9f12f67"
+        }
+      ]
+    },
+    {
+      "id": "c3848ff4-76b0-4f2d-afe9-7dfd77467fcb",
+      "name": "group-organization-admin-ca.bc.gov-policy",
+      "description": "Group '/organization-admin' / 'ca.bc.gov' Policy",
+      "type": "group",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "groups": [
+        {
+          "id": "17434902-eda6-4d6a-a366-2dbfdbf3866c"
+        },
+        {
+          "id": "6a0b857d-3951-444d-823e-193bf9f12f67"
+        }
+      ]
+    },
+    {
+      "id": "6f49c571-fbbb-4f86-a72a-c1591a446bb3",
+      "name": "group-organization-admin-ca.bc.gov-ministry-of-health-policy",
+      "description": "Group '/organization-admin/ca.bc.gov' / 'ministry-of-health' Policy",
+      "type": "group",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "groups": [
+        {
+          "id": "711b0078-fb8c-4ce9-aa50-06a690360508"
+        },
+        {
+          "id": "17434902-eda6-4d6a-a366-2dbfdbf3866c"
+        },
+        {
+          "id": "6a0b857d-3951-444d-823e-193bf9f12f67"
+        }
+      ]
+    },
+    {
+      "id": "99fdf1a9-d5ec-48c7-a2cd-1ddeb130b058",
+      "name": "group-organization-admin-ca.bc.gov-ministry-of-health-planning-and-innovation-division-policy",
+      "description": "Group '/organization-admin/ca.bc.gov/ministry-of-health' / 'planning-and-innovation-division' Policy",
+      "type": "group",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "groups": [
+        {
+          "id": "614278c5-b60c-4101-9986-3d031720dec0"
+        },
+        {
+          "id": "6a0b857d-3951-444d-823e-193bf9f12f67"
+        },
+        {
+          "id": "17434902-eda6-4d6a-a366-2dbfdbf3866c"
+        },
+        {
+          "id": "711b0078-fb8c-4ce9-aa50-06a690360508"
+        }
+      ]
+    },
+    {
+      "id": "f2e764aa-c355-4e81-a5e6-e76ffb860100",
+      "name": "p2p-provisioner",
+      "description": "",
+      "type": "client",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "clients": [
+        "p2p-provisioner"
+      ]
+    },
+    {
+      "id": "65f0c0a4-e2ac-4364-800d-ebd4e11ce393",
+      "name": "janis full access",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "resources": [],
+      "scopes": [
+        "95893c25-6b83-4e59-9518-a25568d95542",
+        "f3bf8d43-54a4-4594-aeea-f61b99411f92",
+        "b0b007b1-1ecb-4b3f-9f0c-41b3fa34754c",
+        "96c2df8d-9cdc-4437-8a89-6a390cc142a2"
+      ],
+      "policies": [
+        "ca06ef6c-d7f8-42c9-b0d6-0c9be85c1cc1"
+      ]
+    },
+    {
+      "id": "854f0dfe-952d-48f8-9d53-d49b0b4ed122",
+      "name": "Access to 'org/ca.bc.gov' services for role organization-admin",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "resources": [
+        "228c26be-3ef4-43d6-92ec-8441ebf5887c"
+      ],
+      "scopes": [
+        "95893c25-6b83-4e59-9518-a25568d95542"
+      ],
+      "policies": [
+        "c3848ff4-76b0-4f2d-afe9-7dfd77467fcb"
+      ]
+    },
+    {
+      "id": "3f934d3f-d231-48fc-9f5a-924da7808989",
+      "name": "Access to 'org/ministry-of-health' services for role organization-admin",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "resources": [
+        "2367ab08-6c6e-42e4-b1db-3a86de3a028d"
+      ],
+      "scopes": [
+        "b0b007b1-1ecb-4b3f-9f0c-41b3fa34754c",
+        "95893c25-6b83-4e59-9518-a25568d95542",
+        "f3bf8d43-54a4-4594-aeea-f61b99411f92"
+      ],
+      "policies": [
+        "6f49c571-fbbb-4f86-a72a-c1591a446bb3"
+      ]
+    },
+    {
+      "id": "3a934d3f-d231-48fc-9f5a-924da7808989",
+      "name": "Access to 'org/ministry-of-health' services for role system-admin",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "resources": [
+        "2367ab08-6c6e-42e4-b1db-3a86de3a028d"
+      ],
+      "scopes": [
+        "96c2df8d-9cdc-4437-8a89-6a390cc142a2"
+      ],
+      "policies": [
+        "6a49c571-fbbb-4f86-a72a-c1591a446bb3"
+      ]
+    },
+    {
+      "id": "56a4857d-a0be-472c-85d0-2dca93a1fdac",
+      "name": "Access to 'org/planning-and-innovation-division' services for role organization-admin",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "resources": [
+        "032644b7-a3a0-489e-bda3-193bd14d861a"
+      ],
+      "scopes": [
+        "b0b007b1-1ecb-4b3f-9f0c-41b3fa34754c",
+        "95893c25-6b83-4e59-9518-a25568d95542",
+        "f3bf8d43-54a4-4594-aeea-f61b99411f92"
+      ],
+      "policies": [
+        "99fdf1a9-d5ec-48c7-a2cd-1ddeb130b058"
+      ]
+    },
+    {
+      "id": "f2e764aa-c355-4e81-a5e6-e76ffb86041f",
+      "name": "Access to 'platform' services for role organization-admin",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "resources": [
+        "501a70b7-546a-43f3-8992-a4c170f0bab7"
+      ],
+      "scopes": [
+        "0006d34f-1416-4ffb-ad1f-39ebf63f9556"
+      ],
+      "policies": [
+        "99fdf1a9-d5ec-48c7-a2cd-1ddeb130b058"
+      ]
+    },
+    {
+      "id": "f2e764aa-c355-4e81-a5e6-e76ffb860000",
+      "name": "p2p-provisioner System.Manage",
+      "description": "",
+      "type": "scope",
+      "logic": "POSITIVE",
+      "decisionStrategy": "UNANIMOUS",
+      "resources": [],
+      "scopes": [
+        "96c2df8d-9cdc-4437-8a89-6a390cc142a2"
+      ],
+      "policies": [
+        "f2e764aa-c355-4e81-a5e6-e76ffb860100"
+      ]
+    }
+  ]
+}

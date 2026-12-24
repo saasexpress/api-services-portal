@@ -50,7 +50,7 @@ func (k Keycloak) TransferIdentity(ctx context.Context, previous string, u Ident
 	}
 	tickets := func(id string) ([]Ticket, error) {
 		var list []Ticket
-		err := call(ctx, "GET", k.Issuer+"/authz/protection/permission/ticket?returnNames=true&max=1000&requester="+url.QueryEscape(id), tok, nil, &list)
+		err := call(ctx, "GET", k.authorizationIssuer()+"/authz/protection/permission/ticket?returnNames=true&max=1000&requester="+url.QueryEscape(id), tok, nil, &list)
 		if len(list) >= 1000 {
 			return nil, ErrFlow
 		}

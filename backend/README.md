@@ -1,6 +1,6 @@
 # Portal Go backend
 
-This branch is an incremental replacement based on dev. Go is the only Portal API server. The Vite frontend serves UI pages and assets through the Go proxy. Keycloak remains the issuer and authorization server. There is no Keystone fallback. Unsupported operations return HTTP 501. See [coverage](docs/coverage.md) before deploying.
+This branch is an incremental replacement based on dev. Go is the only Portal API server. The Vite frontend serves UI pages and assets through the Go proxy. Keycloak issues identity tokens. By default it also provides authorization. Set `AUTHZ_ISSUER` to the Cedar realm URL, for example `http://aps-cedar:8080/realms/master`, to route UMA and resource authorization to Cedar. Keycloak still manages users, groups, login and client registration. There is no Keystone fallback. Unsupported operations return HTTP 501. See [coverage](docs/coverage.md) before deploying.
 
 ## Run locally
 

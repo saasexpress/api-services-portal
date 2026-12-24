@@ -45,7 +45,11 @@ func main() {
 		log.Fatal("cannot load GraphQL allowlist: ", err)
 	}
 	app := controllers.Server{Directory: store, Queries: docs, UI: endpoint("PORTAL_UI_URL"), Auth: business.NewAuth(os.Getenv("OIDC_ISSUER"), os.Getenv("JWKS_URL"), os.Getenv("OIDC_CLIENT_ID"), os.Getenv("GWA_RES_SVR_CLIENT_ID")), Gateway: endpoint("GWA_API_URL")}
-	app.Gateways = business.Gateways{Store: store, KC: data.Keycloak{Issuer: os.Getenv("OIDC_ISSUER"), Client: os.Getenv("GWA_RES_SVR_CLIENT_ID"), Secret: os.Getenv("GWA_RES_SVR_CLIENT_SECRET"), Gateway: os.Getenv("GWA_API_URL"), Kong: os.Getenv("KONG_URL")}}
+	var authzIssuer string
+	if u := endpoint("AUTHZ_ISSUER"); u != nil {
+		authzIssuer = u.String()
+	}
+	app.Gateways = business.Gateways{Store: store, KC: data.Keycloak{AuthzIssuer: authzIssuer, Issuer: os.Getenv("OIDC_ISSUER"), Client: os.Getenv("GWA_RES_SVR_CLIENT_ID"), Secret: os.Getenv("GWA_RES_SVR_CLIENT_SECRET"), Gateway: os.Getenv("GWA_API_URL"), Kong: os.Getenv("KONG_URL")}}
 	addr := os.Getenv("PORTAL_ADDR")
 	if addr == "" {
 		addr = ":3000"

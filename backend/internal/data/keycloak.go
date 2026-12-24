@@ -12,7 +12,20 @@ import (
 	"time"
 )
 
-type Keycloak struct{ Issuer, Client, Secret, Gateway, Kong string }
+type Keycloak struct{ Issuer, AuthzIssuer, Client, Secret, Gateway, Kong string }
+
+// Authorization can use Cedar while identity, group and client management stay on Keycloak.
+func (k Keycloak) authorizationIssuer() string {
+	if k.AuthzIssuer != "" {
+		return k.AuthzIssuer
+	}
+	return k.Issuer
+}
+
+func (k Keycloak) authorizationAdmin() string {
+	return strings.Replace(k.authorizationIssuer(), "/realms/", "/admin/realms/", 1)
+}
+
 type Permission struct {
 	ID     string `json:"rsid"`
 	Name   string `json:"rsname"`
@@ -40,6 +53,10 @@ func (s Status) Error() string { return fmt.Sprintf("upstream status %d", s) }
 var client = &http.Client{Timeout: 12 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 func call(ctx context.Context, method, endpoint, token string, body, out any) error {
+	return callWithAuth(ctx, method, endpoint, token, body, out, nil)
+}
+
+func callWithAuth(ctx context.Context, method, endpoint, token string, body, out any, basic *Keycloak) error {
 	var reader io.Reader
 	mime := "application/json"
 	if form, ok := body.(url.Values); ok {
@@ -58,7 +75,9 @@ func call(ctx context.Context, method, endpoint, token string, body, out any) er
 	}
 	r.Header.Set("Content-Type", mime)
 	r.Header.Set("Accept", "application/json")
-	if token != "" {
+	if basic != nil {
+		r.SetBasicAuth(basic.Client, basic.Secret)
+	} else if token != "" {
 		r.Header.Set("Authorization", "Bearer "+token)
 	}
 	res, err := client.Do(r)
@@ -89,12 +108,12 @@ func (k Keycloak) Login(ctx context.Context) (string, error) {
 
 func (k Keycloak) Permissions(ctx context.Context, pat, subject string, scopes []string) ([]Permission, error) {
 	var ticket struct{ Ticket string }
-	err := call(ctx, "POST", k.Issuer+"/authz/protection/permission", pat, []any{map[string]any{"resource_scopes": scopes}}, &ticket)
+	err := call(ctx, "POST", k.authorizationIssuer()+"/authz/protection/permission", pat, []any{map[string]any{"resource_scopes": scopes}}, &ticket)
 	if err != nil {
 		return nil, err
 	}
 	var list []Permission
-	err = call(ctx, "POST", k.Issuer+"/protocol/openid-connect/token", subject, url.Values{"grant_type": {"urn:ietf:params:oauth:grant-type:uma-ticket"}, "ticket": {ticket.Ticket}, "submit_request": {"false"}, "response_mode": {"permissions"}}, &list)
+	err = call(ctx, "POST", k.authorizationIssuer()+"/protocol/openid-connect/token", subject, url.Values{"grant_type": {"urn:ietf:params:oauth:grant-type:uma-ticket"}, "ticket": {ticket.Ticket}, "submit_request": {"false"}, "response_mode": {"permissions"}}, &list)
 	if err == Status(403) {
 		return []Permission{}, nil
 	}
@@ -103,25 +122,25 @@ func (k Keycloak) Permissions(ctx context.Context, pat, subject string, scopes [
 
 func (k Keycloak) Resource(ctx context.Context, pat, id string) (Resource, error) {
 	var resource Resource
-	err := call(ctx, "GET", k.Issuer+"/authz/protection/resource_set/"+url.PathEscape(id), pat, nil, &resource)
+	err := call(ctx, "GET", k.authorizationIssuer()+"/authz/protection/resource_set/"+url.PathEscape(id), pat, nil, &resource)
 	return resource, err
 }
 
 func (k Keycloak) Create(ctx context.Context, pat, name, display string, scopes []string) (Resource, error) {
 	var resource Resource
-	err := call(ctx, "POST", k.Issuer+"/authz/protection/resource_set", pat, map[string]any{"name": name, "displayName": display, "type": "namespace", "resource_scopes": scopes, "ownerManagedAccess": true}, &resource)
+	err := call(ctx, "POST", k.authorizationIssuer()+"/authz/protection/resource_set", pat, map[string]any{"name": name, "displayName": display, "type": "namespace", "resource_scopes": scopes, "ownerManagedAccess": true}, &resource)
 	return resource, err
 }
 
 func (k Keycloak) Grant(ctx context.Context, pat, id, sub, scope string) error {
-	return call(ctx, "POST", k.Issuer+"/authz/protection/permission/ticket", pat, map[string]any{"resource": id, "requester": sub, "granted": true, "scopeName": scope}, nil)
+	return call(ctx, "POST", k.authorizationIssuer()+"/authz/protection/permission/ticket", pat, map[string]any{"resource": id, "requester": sub, "granted": true, "scopeName": scope}, nil)
 }
 
 func (k Keycloak) Delete(ctx context.Context, pat, id string) error {
 	if id == "" {
 		return errors.New("missing resource id")
 	}
-	return call(ctx, "DELETE", k.Issuer+"/authz/protection/resource_set/"+url.PathEscape(id), pat, nil, nil)
+	return call(ctx, "DELETE", k.authorizationIssuer()+"/authz/protection/resource_set/"+url.PathEscape(id), pat, nil, nil)
 }
 
 func (k Keycloak) admin() string { return strings.Replace(k.Issuer, "/realms/", "/admin/realms/", 1) }
@@ -157,7 +176,14 @@ func (s *Store) Activity(ctx context.Context, action, name, actor string) error 
 
 func (k Keycloak) Access(ctx context.Context, subject, id string) ([]Permission, error) {
 	var list []Permission
-	err := call(ctx, "POST", k.Issuer+"/protocol/openid-connect/token", subject, url.Values{"grant_type": {"urn:ietf:params:oauth:grant-type:uma-ticket"}, "audience": {k.Client}, "permission": {id}, "response_mode": {"permissions"}, "submit_request": {"false"}}, &list)
+	form := url.Values{"grant_type": {"urn:ietf:params:oauth:grant-type:uma-ticket"}, "audience": {k.Client}, "permission": {id}, "response_mode": {"permissions"}, "submit_request": {"false"}}
+	var basic *Keycloak
+	if k.AuthzIssuer != "" {
+		// Cedar authenticates the requesting service separately from the subject.
+		basic = &k
+		form.Set("subject_token", subject)
+	}
+	err := callWithAuth(ctx, "POST", k.authorizationIssuer()+"/protocol/openid-connect/token", subject, form, &list, basic)
 	if err == Status(403) {
 		return nil, nil
 	}
@@ -169,7 +195,7 @@ func (k Keycloak) Rename(ctx context.Context, pat, id, ns, display string) error
 	if id == "" {
 		return errors.New("missing resource id")
 	}
-	endpoint := k.Issuer + "/authz/protection/resource_set/" + url.PathEscape(id)
+	endpoint := k.authorizationIssuer() + "/authz/protection/resource_set/" + url.PathEscape(id)
 	var resource map[string]any
 	if err := call(ctx, "GET", endpoint, pat, nil, &resource); err != nil {
 		return err

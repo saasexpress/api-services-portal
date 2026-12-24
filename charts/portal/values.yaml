@@ -1,0 +1,74 @@
+# Development defaults. See README.md for the Secret contract and external services.
+portalUrl: http://localhost:14180
+credentialsSecret: ""
+imagePullSecrets: []
+frontend:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/saasexpress/api-services-portal/portal-frontend
+    tag: feature-portal-vite-frontend
+    pullPolicy: Always
+  containerPort: 3000
+  service:
+    port: 3000
+  readinessProbe:
+    httpGet: {path: /, port: http}
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities: {drop: [ALL]}
+backend:
+  image: ghcr.io/saasexpress/api-services-portal/portal-backend:feature-portal-vite-frontend
+  pullPolicy: Always
+  replicas: 1
+  podRevision: ""
+  providerIds: [idir]
+  developerIds: [idir, bceid, bcsc, github]
+  extraEnv: []
+  # Optional existing secret for additional integration credentials.
+  extraEnvSecret: ""
+cedar:
+  image: ghcr.io/saasexpress/api-services-portal/keycloak-authz-cedar:feature-portal-vite-frontend
+  pullPolicy: Always
+  clientId: gwa-api
+  clientUUID: c002b2b1-0ca8-4fd6-896e-6d2e3395a345
+  serviceAccountSub: 08e76239-85ee-4d2b-ac51-1fe737496fe8
+  seedSecret: ""
+keycloak:
+  enabled: true
+  image: quay.io/keycloak/keycloak:26.5.3
+  realm: master
+  clientId: aps-portal
+  # Set to the externally reachable issuer when disabling bundled Keycloak.
+  issuer: ""
+  port: 19081
+  realmSecret: ""
+oauthProxy:
+  image: quay.io/oauth2-proxy/oauth2-proxy:v7.8.1
+postgres:
+  enabled: true
+  image: docker.io/library/postgres:14
+  storage: 2Gi
+  storageClass: ""
+redis:
+  image: docker.io/library/redis:7-alpine
+gateway:
+  apiUrl: ""
+  kongAdminUrl: ""
+  environment: E0000000
+ingress:
+  enabled: false
+  className: ""
+  tlsSecret: ""
+  annotations: {}
+
+# Isolated, single-replica kind profile only. Shared environments use gateway.*.
+sandbox:
+  enabled: false
+  kongImage: localhost/kong:kong-local
+  gatewayImage: localhost/gwa-api:e2e
+  feederImage: localhost/feeder:chart
+
+# Migration commands only run on demand. helm test checks --help without production credentials.
+migration:
+  portalImage: ghcr.io/saasexpress/api-services-portal/portal-migrate:feature-portal-vite-frontend
+  cedarImage: ghcr.io/saasexpress/api-services-portal/keycloak-authz-cedar-migrate:feature-portal-vite-frontend

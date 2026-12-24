@@ -25,7 +25,7 @@ func (k Keycloak) Policies(ctx context.Context, pat, resource string, org bool) 
 	result := []Policy{}
 	filter := "?resource=" + url.QueryEscape(resource)
 	if !org {
-		err := call(ctx, "GET", k.Issuer+"/authz/protection/uma-policy"+filter, pat, nil, &result)
+		err := call(ctx, "GET", k.authorizationIssuer()+"/authz/protection/uma-policy"+filter, pat, nil, &result)
 		return result, err
 	}
 	var clients []struct{ ID, ClientID string }
@@ -35,7 +35,7 @@ func (k Keycloak) Policies(ctx context.Context, pat, resource string, org bool) 
 	if len(clients) != 1 || clients[0].ClientID != k.Client {
 		return nil, errors.New("unknown resource server")
 	}
-	base := k.admin() + "/clients/" + clients[0].ID + "/authz/resource-server/policy"
+	base := k.authorizationAdmin() + "/clients/" + clients[0].ID + "/authz/resource-server/policy"
 	var permissions []struct{ ID, DecisionStrategy string }
 	if err := call(ctx, "GET", base+filter, pat, nil, &permissions); err != nil {
 		return nil, err
@@ -98,7 +98,7 @@ func (k Keycloak) Policies(ctx context.Context, pat, resource string, org bool) 
 }
 
 func (k Keycloak) SaveClientPolicy(ctx context.Context, pat, resource, id, name string, scopes []string) (Ref, error) {
-	endpoint := k.Issuer + "/authz/protection/uma-policy/"
+	endpoint := k.authorizationIssuer() + "/authz/protection/uma-policy/"
 	payload := map[string]any{"name": name, "description": "Service Acct " + name, "clients": []string{name}, "scopes": scopes}
 	if id != "" {
 		return Ref{ID: id}, call(ctx, "PUT", endpoint+url.PathEscape(id), pat, payload, nil)
@@ -114,5 +114,5 @@ func (k Keycloak) DeleteClientPolicy(ctx context.Context, pat, id string) error 
 	if id == "" {
 		return ErrRequest
 	}
-	return call(ctx, "DELETE", k.Issuer+"/authz/protection/uma-policy/"+url.PathEscape(id), pat, nil, nil)
+	return call(ctx, "DELETE", k.authorizationIssuer()+"/authz/protection/uma-policy/"+url.PathEscape(id), pat, nil, nil)
 }

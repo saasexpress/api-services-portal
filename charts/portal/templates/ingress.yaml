@@ -1,0 +1,29 @@
+{{- if .Values.ingress.enabled }}
+{{- if .Values.keycloak.enabled }}{{ fail "Use external Keycloak for ingress. Bundled Keycloak is for local testing only." }}{{ end }}
+{{- $host := (urlParse .Values.portalUrl).hostname }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-portal
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  tls:
+    - hosts: [{{ $host | quote }}]
+      secretName: {{ required "ingress.tlsSecret is required" .Values.ingress.tlsSecret }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-portal
+                port: {number: 4180}
+{{- end }}

@@ -31,7 +31,7 @@ func (k Keycloak) RegisterEdge(ctx context.Context, pat, sub string, g EdgeGatew
 	if len(clients) != 1 || clients[0].ClientID != k.Client || clients[0].ID == "" {
 		return ErrRequest
 	}
-	base := k.admin() + "/clients/" + url.PathEscape(clients[0].ID) + "/authz/resource-server"
+	base := k.authorizationAdmin() + "/clients/" + url.PathEscape(clients[0].ID) + "/authz/resource-server"
 	res, err := k.Create(ctx, pat, g.ID, g.Display, []string{"Namespace.Manage", "Namespace.View", "GatewayConfig.Publish", "Access.Manage", "Content.Publish", "CredentialIssuer.Admin", "CredentialIssuer.Generate", "Connection.Manage", "GatewayPattern.Publish", "Subsystem.Manage"})
 	if err != nil {
 		return err
@@ -50,7 +50,7 @@ func (k Keycloak) RegisterEdge(ctx context.Context, pat, sub string, g EdgeGatew
 	if provisioner == "" {
 		provisioner = "p2p-provisioner"
 	}
-	if err = call(ctx, "POST", k.Issuer+"/authz/protection/uma-policy/"+url.PathEscape(res.ID), pat, map[string]any{"name": provisioner + " access to " + g.ID, "clients": []string{provisioner}, "scopes": []string{"GatewayConfig.Publish", "Namespace.Manage"}}, nil); err != nil {
+	if err = call(ctx, "POST", k.authorizationIssuer()+"/authz/protection/uma-policy/"+url.PathEscape(res.ID), pat, map[string]any{"name": provisioner + " access to " + g.ID, "clients": []string{provisioner}, "scopes": []string{"GatewayConfig.Publish", "Namespace.Manage"}}, nil); err != nil {
 		return err
 	}
 	if err = k.AddGroup(ctx, pat, root.ID, g.ID); err != nil {
@@ -116,7 +116,7 @@ func (k Keycloak) RemoveEdge(ctx context.Context, pat, org, ns string) (bool, er
 		return false, ErrDependencies
 	}
 	var ids []string
-	if err = call(ctx, "GET", k.Issuer+"/authz/protection/resource_set?exactName=true&name="+url.QueryEscape(ns), pat, nil, &ids); err != nil {
+	if err = call(ctx, "GET", k.authorizationIssuer()+"/authz/protection/resource_set?exactName=true&name="+url.QueryEscape(ns), pat, nil, &ids); err != nil {
 		return false, err
 	}
 	for _, id := range ids {

@@ -18,7 +18,7 @@ func (k Keycloak) ProvisionOrganization(ctx context.Context, pat, parent, name s
 	if len(clients) != 1 || clients[0].ClientID != k.Client || clients[0].ID == "" {
 		return ErrRequest
 	}
-	base := k.admin() + "/clients/" + url.PathEscape(clients[0].ID) + "/authz/resource-server"
+	base := k.authorizationAdmin() + "/clients/" + url.PathEscape(clients[0].ID) + "/authz/resource-server"
 	resource := "org/" + name
 	var resources []Resource
 	if err := call(ctx, "GET", base+"/resource?name="+url.QueryEscape(resource), pat, nil, &resources); err != nil {
@@ -36,7 +36,7 @@ func (k Keycloak) ProvisionOrganization(ctx context.Context, pat, parent, name s
 	if rid == "" {
 		var created Resource
 		body := map[string]any{"name": resource, "type": "organization", "resource_scopes": []string{"GroupAccess.Manage", "Namespace.Assign", "Dataset.Manage", "System.Manage"}}
-		if err := call(ctx, "POST", k.Issuer+"/authz/protection/resource_set", pat, body, &created); err != nil {
+		if err := call(ctx, "POST", k.authorizationIssuer()+"/authz/protection/resource_set", pat, body, &created); err != nil {
 			return err
 		}
 		rid = created.ID

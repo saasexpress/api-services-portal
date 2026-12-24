@@ -44,7 +44,7 @@ func (k Keycloak) Provision(ctx context.Context, pat string, a Account, save fun
 	}
 	undo = append(undo, struct{ endpoint, token string }{k.Kong + "/consumers/" + url.PathEscape(consumer.ID), ""})
 	var policy struct{ ID string }
-	policyURL := k.Issuer + "/authz/protection/uma-policy/"
+	policyURL := k.authorizationIssuer() + "/authz/protection/uma-policy/"
 	if err = call(ctx, "POST", policyURL+url.PathEscape(a.ResourceID), pat, map[string]any{"name": a.ClientID, "description": "Service Acct " + a.ClientID, "clients": []string{a.ClientID}, "scopes": a.Scopes}, &policy); err != nil {
 		return err
 	}
@@ -100,7 +100,7 @@ func (k Keycloak) DeleteAccount(ctx context.Context, pat, resource, name, consum
 	}
 	for _, p := range policies {
 		if p.Name == name && p.ID != "" {
-			if err = call(ctx, "DELETE", k.Issuer+"/authz/protection/uma-policy/"+url.PathEscape(p.ID), pat, nil, nil); err != nil && err != Status(404) {
+			if err = call(ctx, "DELETE", k.authorizationIssuer()+"/authz/protection/uma-policy/"+url.PathEscape(p.ID), pat, nil, nil); err != nil && err != Status(404) {
 				return err
 			}
 		}

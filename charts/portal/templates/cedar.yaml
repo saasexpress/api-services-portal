@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-cedar
+spec:
+  selector:
+    matchLabels: &labels
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: cedar
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      {{- include "portal.pod" . | nindent 6 }}
+      {{- include "portal.waitForDatabase" . | nindent 6 }}
+      containers:
+        - name: cedar
+          image: {{ .Values.cedar.image }}
+          imagePullPolicy: {{ .Values.cedar.pullPolicy }}
+          env:
+            - {name: OIDC_ISSUER, value: {{ include "portal.issuer" . | quote }}}
+            - {name: GWA_RES_SVR_CLIENT_ID, value: {{ .Values.cedar.clientId | quote }}}
+            - {name: CLIENT_UUID, value: {{ .Values.cedar.clientUUID | quote }}}
+            - {name: SERVICE_ACCOUNT_SUB, value: {{ .Values.cedar.serviceAccountSub | quote }}}
+            {{- include "portal.env" (list . "DATABASE_URL" "cedar-dsn") | nindent 12 }}
+            {{- include "portal.env" (list . "GWA_RES_SVR_CLIENT_SECRET" "resource-secret") | nindent 12 }}
+            {{- include "portal.env" (list . "RPT_SIGNING_KEY" "rpt-key") | nindent 12 }}
+            {{- if .Values.cedar.seedSecret }}
+            - {name: INITIAL_STATE, value: /bootstrap/seed.json}
+          volumeMounts:
+            - {name: seed, mountPath: /bootstrap, readOnly: true}
+            {{- end }}
+          readinessProbe:
+            httpGet: {port: 8080, path: /healthz}
+            periodSeconds: 3
+      {{- if .Values.cedar.seedSecret }}
+      volumes:
+        - name: seed
+          secret:
+            secretName: {{ .Values.cedar.seedSecret }}
+      {{- end }}

@@ -71,7 +71,7 @@ func (k Keycloak) FindIDIR(ctx context.Context, pat, email string) (string, erro
 
 func (k Keycloak) Tickets(ctx context.Context, pat, resource string) ([]Ticket, error) {
 	items := []Ticket{}
-	err := call(ctx, "GET", k.Issuer+"/authz/protection/permission/ticket?returnNames=true&resourceId="+url.QueryEscape(resource), pat, nil, &items)
+	err := call(ctx, "GET", k.authorizationIssuer()+"/authz/protection/permission/ticket?returnNames=true&resourceId="+url.QueryEscape(resource), pat, nil, &items)
 	if err != nil {
 		return nil, err
 	}
@@ -108,7 +108,7 @@ func (k Keycloak) Enrich(ctx context.Context, pat string, items []Ticket) error 
 
 func (k Keycloak) AddTicket(ctx context.Context, pat, resource, requester, scope string) (Ref, error) {
 	var t Ref
-	err := call(ctx, "POST", k.Issuer+"/authz/protection/permission/ticket", pat, map[string]any{"resource": resource, "requester": requester, "scopeName": scope, "granted": true}, &t)
+	err := call(ctx, "POST", k.authorizationIssuer()+"/authz/protection/permission/ticket", pat, map[string]any{"resource": resource, "requester": requester, "scopeName": scope, "granted": true}, &t)
 	return t, err
 }
 
@@ -116,7 +116,7 @@ func (k Keycloak) RemoveTicket(ctx context.Context, pat, id string) error {
 	if id == "" {
 		return errors.New("missing ticket id")
 	}
-	return call(ctx, "DELETE", k.Issuer+"/authz/protection/permission/ticket/"+url.PathEscape(id), pat, nil, nil)
+	return call(ctx, "DELETE", k.authorizationIssuer()+"/authz/protection/permission/ticket/"+url.PathEscape(id), pat, nil, nil)
 }
 
 func (s *Store) TicketNames(ctx context.Context, tickets []Ticket) error {

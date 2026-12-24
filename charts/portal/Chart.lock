@@ -1,0 +1,6 @@
+dependencies:
+- name: generic-api
+  repository: https://bcgov.github.io/helm-charts
+  version: 2.0.1
+digest: sha256:e37f7cae7d2e3f5d7a116101491ae677b217f7620bbc4624e6207cdd548e8ea5
+generated: "2026-12-24T13:44:12.906245619-07:00"

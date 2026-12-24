@@ -86,3 +86,52 @@ func TestTicketsAreResourceBound(t *testing.T) {
 		t.Fatal("unrelated tickets returned")
 	}
 }
+
+func TestCedarAuthorizationKeepsKeycloakIdentity(t *testing.T) {
+	ctx := context.Background()
+	identity := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/auth/realms/demo/protocol/openid-connect/token" || r.FormValue("grant_type") != "client_credentials" {
+			t.Errorf("unexpected identity request %s", r.URL.Path)
+		}
+		w.Write([]byte(`{"access_token":"pat"}`))
+	}))
+	defer identity.Close()
+	cedar := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/realms/demo/authz/protection/permission":
+			if r.Header.Get("Authorization") != "Bearer pat" {
+				t.Error("missing protection token")
+			}
+			w.Write([]byte(`{"ticket":"ticket"}`))
+		case "/realms/demo/protocol/openid-connect/token":
+			if r.FormValue("ticket") == "ticket" {
+				if r.Header.Get("Authorization") != "Bearer subject" {
+					t.Error("missing subject")
+				}
+			} else {
+				id, secret, ok := r.BasicAuth()
+				if !ok || id != "gateway" || secret != "test-secret" || r.FormValue("subject_token") != "subject" || r.FormValue("permission") != "demo#read" {
+					t.Error("incorrect direct permission exchange")
+				}
+			}
+			w.Write([]byte(`[{"rsname":"demo","scopes":["read"]}]`))
+		default:
+			t.Errorf("unexpected authorization request %s", r.URL.Path)
+		}
+	}))
+	defer cedar.Close()
+	k := Keycloak{Issuer: identity.URL + "/auth/realms/demo", AuthzIssuer: cedar.URL + "/realms/demo", Client: "gateway", Secret: "test-secret"}
+	if k.admin() != identity.URL+"/auth/admin/realms/demo" || k.authorizationAdmin() != cedar.URL+"/admin/realms/demo" {
+		t.Fatal("incorrect admin routing")
+	}
+	pat, err := k.Login(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p, err := k.Permissions(ctx, pat, "subject", []string{"read"}); err != nil || len(p) != 1 || p[0].Name != "demo" {
+		t.Fatal(p, err)
+	}
+	if p, err := k.Access(ctx, "subject", "demo#read"); err != nil || len(p) != 1 || p[0].Name != "demo" {
+		t.Fatal(p, err)
+	}
+}

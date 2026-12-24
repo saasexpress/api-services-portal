@@ -26,6 +26,10 @@ Pull requests and manual runs build without publishing. The workflow uses the re
 
 Both Cedar images use the checked-out `keycloak-authz-cedar/` module when present. Until that module lands, the workflow checks out only that directory from a pinned commit of `feature/aps-v2` in this repository. The OCI revision label records the Cedar source commit in that case. Update the pinned `ref` in the workflow to pick up later Cedar changes. The CLI uses a separate [Dockerfile](.github/docker/cedar-migrate.Dockerfile) because the service build context excludes migration tools.
 
+## Kubernetes deployment
+
+The [Portal Helm chart](charts/portal/README.md) includes a single-node kind sandbox. Run `deploy/kind/up.sh` to build, install, seed and test the stack. Run `deploy/kind/forward.sh` to expose it on loopback. See the chart guide for browser DNS and managed dependencies.
+
 ## Local Deployment
 
 The repo is setup to create a local deployment of the Portal along with required support services (Postgres, Keycloak, OAuth2-proxy, Feeder and Kong Gateway) using `docker compose`.
