@@ -53,7 +53,8 @@ export async function updatePermissions(
   const result = [] as any[];
   const permissionApi = new KeycloakPermissionTicketService(
     envCtx.openid.issuer,
-    envCtx.accessToken
+    envCtx.accessToken,
+    envCtx.issuerEnvConfig.clientId
   );
 
   const currentPermissions = await getCurrentUserPermissions(
@@ -117,7 +118,8 @@ export async function revokePermissions(
 
   const permissionApi = new KeycloakPermissionTicketService(
     envCtx.openid.issuer,
-    envCtx.accessToken
+    envCtx.accessToken,
+    envCtx.issuerEnvConfig.clientId
   );
 
   const perms = await permissionApi.listPermissions({

@@ -200,7 +200,7 @@ export const CreateServiceAccount = async (
   // Apply the scopes for this client
   logger.debug('Resource ID for Policy %s', nsResourceId);
   if (nsResourceId != null) {
-    const uma2 = await getUma2FromIssuer(issuerEnvConfig.issuerUrl);
+    const uma2 = await getUma2FromIssuer(issuerEnvConfig.issuerUrl, issuerEnvConfig.clientId);
 
     const resSvrAccessToken = await new KeycloakTokenService(
       uma2.token_endpoint

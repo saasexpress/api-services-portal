@@ -17,7 +17,7 @@ export async function switchTo(
   newIdentityProvider: string
 ): Promise<boolean> {
   const uma2 = await getUma2FromIssuer(process.env.OIDC_ISSUER);
-  const accessToken = await new UMA2TokenService(uma2.token_endpoint)
+  const accessToken = await new UMA2TokenService(uma2.uma_token_endpoint || uma2.token_endpoint)
     .getRequestingPartyToken(
       process.env.GWA_RES_SVR_CLIENT_ID,
       process.env.GWA_RES_SVR_CLIENT_SECRET,

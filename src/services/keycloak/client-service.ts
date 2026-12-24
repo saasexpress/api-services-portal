@@ -1,3 +1,4 @@
+import { authzAdmin } from './authz-endpoint';
 import 'crypto';
 import FormData from 'form-data';
 import { strict as assert } from 'assert';
@@ -92,7 +93,7 @@ export class KeycloakClientService {
   }
 
   public async findResourceByName(id: string, name: string) {
-    const lkup = (await this.kcAdminClient.clients.listResources({ id, name }))
+    const lkup = (await authzAdmin(this.kcAdminClient).clients.listResources({ id, name }))
       .filter((r) => r.name === name);
     assert.strictEqual(lkup.length, 1, 'Resource not found ' + name);
     logger.debug('[findResourceByName] [%s] Found - %s', name, lkup[0]._id);

@@ -8,3 +8,8 @@ src/dist
 _data
 **/node_modules
 __coverage__
+.git
+keycloak-authz-cedar
+e2e/results
+e2e/coverage
+src/dist2
