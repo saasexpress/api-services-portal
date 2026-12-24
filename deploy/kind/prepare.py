@@ -50,6 +50,8 @@ for client in realm["clients"]:
                             "protocolMapper": mapper, "config": {}})
         client["secret"] = data["client-secret"]
         client["redirectUris"] = [f"{portal}/oauth2/callback", f"{portal}/signout"]
+        if cypress:
+            client["redirectUris"].append("http://sdx-ui.localtest.me:5500/auth/callback")
         client["attributes"]["post.logout.redirect.uris"] = f"{portal}/signout"
     if client["clientId"] == "gwa-api":
         client["secret"] = data["resource-secret"]

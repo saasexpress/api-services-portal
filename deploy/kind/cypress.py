@@ -106,6 +106,9 @@ def main():
         run("helm", "install", "aps", "charts/portal", "-n", namespace, "-f", "deploy/kind/values.yaml",
             "-f", work / "values.json", "--wait", "--timeout", "8m")
         run("python3", "deploy/kind/seed.py")
+        with open("deploy/kind/cypress_admin.py", "rb") as fixture:
+            subprocess.run([*kubectl, "exec", "-i", "deploy/aps-portal", "-c", "gateway-api", "--",
+                            "python3", "-"], stdin=fixture, check=True)
         shared = ["--network", "container:" + tunnel, "-v", f"{work}/hosts:/etc/hosts:ro"]
         for service, ports in {"portal": "4180 3000 3002 2000 6000 8000 8001 8443",
                                "keycloak": "9081", "redis": "6379"}.items():
