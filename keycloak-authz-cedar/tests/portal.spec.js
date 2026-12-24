@@ -469,3 +469,41 @@ test('Gateway Admin API obtains a Keycloak protection token and enforces Cedar d
     await del(resources + '/' + v._id);
   }
 });
+
+test('a resource owner receives only registered scopes and cannot manage the server', async () => {
+  const v = await resource({ owner: { id: janis.id }, resource_scopes: [view] });
+  try {
+    await json(await enforce(v.name + '#' + view));
+    await json(await enforce(v.name + '#' + manage), 403);
+    await json(await enforce(v.name + '#' + view, member), 403);
+    await json(await api.get(resources + '/' + v._id, { headers: bearer(user) }), 403);
+  } finally {
+    await del(resources + '/' + v._id);
+  }
+});
+
+test('overlapping direct and UMA user grants survive independent revocation', async () => {
+  const v = await resource();
+  try {
+    const direct = await grant(v, view, false);
+    const uma = await post(policies + '/' + v._id, {
+      name: name(),
+      users: [janis.id],
+      scopes: [view],
+    });
+    const checkView = () => enforce(v.name + '#' + view);
+    await json(await checkView());
+    await json(await enforce(v.name + '#' + manage), 403);
+    await json(await enforce(v.name + '#' + view, member), 403);
+    await put(grants, { ...direct, granted: true });
+    expect(await json(await redeem(await ticket([view, manage], v._id)))).toEqual([
+      { rsid: v._id, rsname: v.name, scopes: [view] },
+    ]);
+    await del(policies + '/' + uma.id);
+    await json(await checkView());
+    await del(grants + '/' + direct.id);
+    await json(await checkView(), 403);
+  } finally {
+    await del(resources + '/' + v._id);
+  }
+});

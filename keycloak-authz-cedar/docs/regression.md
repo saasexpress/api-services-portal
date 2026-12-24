@@ -1,5 +1,20 @@
 # Portal regression against Cedar · 2026-12-24
 
+## Named Cedar policy refactor
+
+After rebuilding the Cedar image and starting the Compose stack, all 14 Playwright checks passed. These included Chrome login through Keycloak, resource owner isolation, and revocation with both direct and UMA user grants. All 39 Cypress cases in the four focused specs below passed with zero pending or skipped. The optional Astra scanner was disabled.
+
+| Cypress spec | Passed |
+| --- | ---: |
+| 02-client-credential-flow/01-client-cred-team-access.cy.ts | 5 |
+| 15-aps-api/01-create-api.cy.ts | 4 |
+| 15-aps-api/02-organization.cy.ts | 21 |
+| 19-api-v3/02-organization.ts | 9 |
+
+Go tests and vet passed for the service and migration tool. The [decision tests](../src/decision_test.go) check diagnostic IDs, forbid precedence, cross-scope isolation and management authorization. See the [policy inventory](specs/policies.md).
+
+## Full suite before the policy refactor
+
 **All 137 specs passed in one complete Compose run** at commit `766bda3f`. Cypress 13.17.0 reported 1,084 passed, zero failed, seven pending and zero skipped across 1,091 cases. The runner exited with status 0. Reported test duration was 1 hour, 2 minutes and 32 seconds.
 
 The pending cases were the two GWA status checks gated on Kubernetes API access and five Common SSO scope combinations marked N/A. No Cypress assertions were changed.

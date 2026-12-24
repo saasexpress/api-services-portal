@@ -2,6 +2,12 @@
 
 Go service for the APS Portal's Gateway Services resource server. PostgreSQL stores authorization data. Cedar evaluates access. Keycloak remains the issuer, user and group directory, and OAuth client registry.
 
+## Authorization model
+
+The engine evaluates [nine named Cedar policies](docs/specs/policies.md) together. Ownership, approved tickets, UMA users and clients, and linked scope permissions can each grant access. A resource must declare the requested scope. Management requires a separate service account and client check. Go supplies typed entities from PostgreSQL and Keycloak and formats the resulting permissions for the Portal.
+
+To change a rule, edit its file in [src/policies](src/policies/), run `go test ./...`, then rebuild the service. The filename identifies the policy in Cedar diagnostics. Existing authorization state and migration archives use the same format.
+
 ## Run locally
 
 Follow the [Portal setup](../README.md#local-deployment) to build the Gateway Admin API image. From the Portal repository root, start the stack with `docker compose up -d --build`. To run only the dependencies for the authorization tests, use the following commands from this directory.

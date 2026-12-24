@@ -2,6 +2,8 @@
 
 The compatibility target is the Portal's configured Gateway Services resource server. Paths below use **P** for `/realms/{realm}/authz/protection`, **T** for `/realms/{realm}/protocol/openid-connect/token` and **A** for `/admin/realms/{realm}/clients/{client UUID}/authz/resource-server`. Scenario numbers follow [portal.spec.js](../../tests/portal.spec.js) in file order.
 
+See [D1–D4](policies.md) for the decision rules, trusted inputs, policy IDs and isolation requirements.
+
 ## Identity and routing
 
 * **I1** Keep OIDC discovery, login, token exchange for identity, refresh, JWT verification, client credentials, client registration and directory administration on Keycloak. With AUTHZ_BASE_URL set, route the configured Portal issuer's Gateway Services UMA requests, permission tickets, admin authorization calls and REST enforcer to Cedar. Preserve Keycloak discovery for other credential profiles. The Portal constructs the UMA endpoints locally and retains the Keycloak token endpoint separately. With the override unset, retain legacy routing. Sources include keycloak-api.ts, Common.ts, auth-tsoa.ts, authz-endpoint.ts and temporary-identity.ts. Scenarios 1, 7 and 10.

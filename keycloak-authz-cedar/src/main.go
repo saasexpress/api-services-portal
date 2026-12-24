@@ -159,7 +159,7 @@ func (s *server) dispatch(r *http.Request) result {
 	if res.status != 200 {
 		return res
 	}
-	if who.Client != s.client || who.Sub != s.serviceUser {
+	if !s.canManage(who) {
 		return denied
 	}
 	admin := strings.HasPrefix(r.URL.Path, "/admin/")

@@ -1,38 +1,67 @@
 package main
 
 import (
-	_ "embed"
+	"embed"
+	"log"
 	"slices"
+	"strings"
 
 	"github.com/cedar-policy/cedar-go"
 )
 
-//go:embed decision.cedar
-var source []byte
+// Each file holds one statement. Its basename is the stable Cedar diagnostic ID.
+//
+//go:embed policies/*.cedar
+var policyFiles embed.FS
+
 var rules = func() *cedar.PolicySet {
-	var p cedar.Policy
-	if err := p.UnmarshalCedar(source); err != nil {
+	files, err := policyFiles.ReadDir("policies")
+	if err != nil {
 		panic(err)
 	}
 	set := cedar.NewPolicySet()
-	set.Add("portal", &p)
+	for _, file := range files {
+		path := "policies/" + file.Name()
+		source, err := policyFiles.ReadFile(path)
+		if err != nil {
+			panic(err)
+		}
+		var p cedar.Policy
+		if err := p.UnmarshalCedar(source); err != nil {
+			panic(path + ": " + err.Error())
+		}
+		p.SetFilename(path)
+		set.Add(cedar.PolicyID(strings.TrimSuffix(file.Name(), ".cedar")), &p)
+	}
 	return set
 }()
 
-func entities(kind cedar.EntityType, ids []string) cedar.Set {
-	values := make([]cedar.Value, 0, len(ids))
-	for _, id := range ids {
-		values = append(values, cedar.NewEntityUID(kind, cedar.String(id)))
-	}
-	return cedar.NewSet(values...)
+func uid(kind cedar.EntityType, id string) cedar.EntityUID {
+	return cedar.NewEntityUID(kind, cedar.String(id))
 }
 
-func groupIDs(groups []ref) []string {
-	var ids []string
-	for _, g := range groups {
-		ids = append(ids, g.ID)
+func authorize(entities cedar.EntityMap, req cedar.Request) (bool, cedar.Diagnostic) {
+	decision, diag := cedar.Authorize(rules, entities, req)
+	// Cedar normally skips a rule with an evaluation error. Never let a broken
+	// constraint be bypassed by another matching permit.
+	for _, err := range diag.Errors {
+		log.Printf("Cedar evaluation failed for policy %s", err.PolicyID)
 	}
-	return ids
+	return decision == cedar.Allow && len(diag.Errors) == 0, diag
+}
+
+func (s *server) canManage(who identity) bool {
+	serverID := uid("ResourceServer", s.uuid)
+	entities := cedar.EntityMap{
+		serverID: {UID: serverID, Attributes: cedar.NewRecord(cedar.RecordMap{
+			"serviceAccount": uid("User", s.serviceUser), "client": uid("Client", s.client),
+		})},
+	}
+	ok, _ := authorize(entities, cedar.Request{
+		Principal: uid("User", who.Sub), Action: uid("Action", "manage"), Resource: serverID,
+		Context: cedar.NewRecord(cedar.RecordMap{"client": uid("Client", who.Client)}),
+	})
+	return ok
 }
 
 type permission struct {
@@ -42,12 +71,11 @@ type permission struct {
 }
 
 func (st *state) evaluate(who identity, groups []string, requests []request) []permission {
-	principal := cedar.NewEntityUID("User", cedar.String(who.Sub))
-	client := cedar.NewEntityUID("Client", cedar.String(who.Client))
-	memberships := entities("Group", groups)
+	facts := st.facts(who, groups)
 	var results []permission
+	// Expand UMA selectors only over registered resource/scope pairs. Request
+	// filtering controls the response shape, never the authorization outcome.
 	for _, v := range st.Resources {
-		resource := cedar.NewEntityUID("Resource", cedar.String(v.ID))
 		allowed := permission{ID: v.ID, Name: v.Name}
 		for _, sc := range v.Scopes {
 			if !slices.ContainsFunc(requests, func(q request) bool {
@@ -55,44 +83,7 @@ func (st *state) evaluate(who identity, groups []string, requests []request) []p
 			}) {
 				continue
 			}
-			check := func(targets []string, granted bool, actions, users, clients, groups []string) bool {
-				ctx := cedar.NewRecord(cedar.RecordMap{
-					"granted": cedar.Boolean(granted), "resources": entities("Resource", targets), "actions": entities("Action", actions),
-					"users": entities("User", users), "clients": entities("Client", clients), "groups": entities("Group", groups),
-					"client": client, "memberships": memberships,
-				})
-				decision, _ := cedar.Authorize(rules, nil, cedar.Request{Principal: principal, Resource: resource, Action: cedar.NewEntityUID("Action", cedar.String(sc.Name)), Context: ctx})
-				return decision == cedar.Allow
-			}
-			permit := v.Owner.ID == who.Sub && check([]string{v.ID}, true, []string{sc.Name}, []string{v.Owner.ID}, nil, nil)
-			for _, g := range st.Grants {
-				if g.Resource == v.ID && g.Scope == sc.ID && check([]string{g.Resource}, g.Granted, []string{g.ScopeName}, []string{g.Requester}, nil, nil) {
-					permit = true
-					break
-				}
-			}
-			for _, p := range st.Policies {
-				if permit {
-					break
-				}
-				switch p.Type {
-				case "uma":
-					if p.Resource == v.ID {
-						permit = check([]string{p.Resource}, true, p.Scopes, p.Users, p.Clients, nil)
-					}
-				case "scope":
-					if len(p.Resources) > 0 && !slices.Contains(p.Resources, v.ID) || !slices.Contains(p.Scopes, sc.ID) {
-						continue
-					}
-					for _, pid := range p.Policies {
-						if linked := st.policy(pid); linked != nil && check(p.Resources, true, []string{sc.Name}, linked.Users, linked.Clients, groupIDs(linked.Groups)) {
-							permit = true
-							break
-						}
-					}
-				}
-			}
-			if permit {
+			if ok, _ := authorize(facts.entities, facts.request(v.ID, sc)); ok {
 				allowed.Scopes = append(allowed.Scopes, sc.Name)
 			}
 		}
