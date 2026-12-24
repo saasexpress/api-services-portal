@@ -12,7 +12,9 @@ The `API Services Portal` is a frontend for API Providers to manage the lifecycl
 
 ## Portal container images
 
-The [Portal images](.github/workflows/portal-images.yml) workflow builds Linux AMD64 and ARM64 images on every push to `feature/**` branches, on relevant pull requests and on manual runs. These builds do not publish images. Pushes to `dev`, `main` and tags matching `v*` also publish to `ghcr.io/<owner>/<repository>/<image>` using the branch or tag name and `sha-<full Portal commit>`. The workflow uses the repository's built-in GitHub token with package write permission. It does not deploy the images.
+The [Portal images](.github/workflows/portal-images.yml) workflow publishes Linux AMD64 and ARM64 images to `ghcr.io/<owner>/<repository>/<image>` on pushes to `feature/**`, `dev`, `main` and tags matching `v*`. Each image gets two tags, the branch or release name with slashes replaced by hyphens and `sha-<full Portal commit>`. For example, `feature/portal-vite-frontend` updates `portal-frontend:feature-portal-vite-frontend`. Use the SHA tag to select a specific build.
+
+Pull requests and manual runs build without publishing. The workflow uses the repository's built-in GitHub token for publication and does not deploy images.
 
 | Image | Contents |
 | --- | --- |

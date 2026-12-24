@@ -21,16 +21,14 @@ permissions:
 jobs:
   build:
     name: Build ${{ matrix.image }}
+    if: github.event_name != 'push' || !github.event.deleted
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: read
       packages: write
     env:
-      PUBLISH: >-
-        ${{ github.event_name == 'push' &&
-            (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' ||
-             startsWith(github.ref, 'refs/tags/v')) }}
+      PUBLISH: ${{ github.event_name == 'push' }}
     strategy:
       fail-fast: false
       matrix:
@@ -105,7 +103,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      - name: Build image and publish on release tags or main and dev pushes
+      - name: Build image and publish on branch or tag pushes
         uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context }}
