@@ -10,6 +10,20 @@
 
 The `API Services Portal` is a frontend for API Providers to manage the lifecycle of their APIs and for Developers to discover and access these APIs. It works in combination with the Kong Community Edition Gateway and Keycloak IAM solution.
 
+## Portal container images
+
+The [Portal images](.github/workflows/portal-images.yml) workflow builds Linux AMD64 and ARM64 images on every push to `feature/**` branches, on relevant pull requests and on manual runs. These builds do not publish images. Pushes to `dev`, `main` and tags matching `v*` also publish to `ghcr.io/<owner>/<repository>/<image>` using the branch or tag name and `sha-<full Portal commit>`. The workflow uses the repository's built-in GitHub token with package write permission. It does not deploy the images.
+
+| Image | Contents |
+| --- | --- |
+| `portal-frontend` | Vite bundle served by Nginx. Set the optional public Actions variable `VITE_GRAFANA_URL` before building. |
+| `portal-backend` | Go server and GraphQL allowlist |
+| `portal-migrate` | [Portal database migration CLI](backend/README.md) with PostgreSQL 14 tools |
+| `keycloak-authz-cedar` | Cedar authorization service |
+| `keycloak-authz-cedar-migrate` | Keycloak authorization export, validation and import CLI |
+
+Both Cedar images use the checked-out `keycloak-authz-cedar/` module when present. Until that module lands, the workflow checks out only that directory from a pinned commit of `feature/aps-v2` in this repository. The OCI revision label records the Cedar source commit in that case. Update the pinned `ref` in the workflow to pick up later Cedar changes. The CLI uses a separate [Dockerfile](.github/docker/cedar-migrate.Dockerfile) because the service build context excludes migration tools.
+
 ## Local Deployment
 
 The repo is setup to create a local deployment of the Portal along with required support services (Postgres, Keycloak, OAuth2-proxy, Feeder and Kong Gateway) using `docker compose`.
