@@ -99,7 +99,7 @@ Create the credentials Secret before installing. Its default name is `<release>-
 | `postgres-password`, `portal-password`, `cedar-password` | Only for bundled PostgreSQL. Match the DSNs to the roles keystonejsuser and cedar, databases keystonejs and cedar, and host `<release>-postgres`. |
 | `keycloak-jdbc-url`, `keycloak-password` | Only for bundled Keycloak. Its realm import Secret defaults to `<release>-realm`. |
 
-Use the [database migration CLI](../../backend/README.md) for an existing Portal and the [Cedar migration CLI](https://github.com/saasexpress/api-services-portal/blob/b43ba9529fffe010f2db4348de377003877b99d3/keycloak-authz-cedar/tools/README.md) for authorization state. No migration runs automatically. For a fresh Cedar tenant, an optional `cedar.seedSecret` supplies `seed.json` on first startup. Without a seed or import, a new tenant has no grants. Restart affected workloads after rotating credentials.
+Use the [database migration CLI](../../services/backend/README.md) for an existing Portal and the [Cedar migration CLI](https://github.com/saasexpress/api-services-portal/blob/b43ba9529fffe010f2db4348de377003877b99d3/keycloak-authz-cedar/tools/README.md) for authorization state. No migration runs automatically. For a fresh Cedar tenant, an optional `cedar.seedSecret` supplies `seed.json` on first startup. Without a seed or import, a new tenant has no grants. Restart affected workloads after rotating credentials.
 
 ## Full Cypress regression on kind
 

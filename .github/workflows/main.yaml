@@ -86,8 +86,8 @@ jobs:
         with:
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache
-          context: ./feeds
-          file: ./feeds/Dockerfile
+          context: ./services/feeder
+          file: ./services/feeder/Dockerfile
           tags: ${{ env.REGISTRY }}/bcgov/api-services-portal/data-feeder:${{ steps.release.outputs.tag_name }}
           push: true
           build-args: |
@@ -99,8 +99,8 @@ jobs:
         with:
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache
-          context: ./provisioner-api
-          file: ./provisioner-api/Dockerfile
+          context: ./services/provisioner
+          file: ./services/provisioner/Dockerfile
           tags: ${{ env.REGISTRY }}/bcgov/api-services-portal/provisioner-svc:${{ steps.release.outputs.tag_name }}
           push: true
           build-args: |

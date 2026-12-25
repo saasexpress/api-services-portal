@@ -19,12 +19,14 @@ Pull requests and manual runs build without publishing. The workflow uses the re
 | Image | Contents |
 | --- | --- |
 | `portal-frontend` | Vite bundle served by Nginx. Set the optional public Actions variable `VITE_GRAFANA_URL` before building. |
-| `portal-backend` | Go server and GraphQL allowlist |
-| `portal-migrate` | [Portal database migration CLI](backend/README.md) with PostgreSQL 14 tools |
+| `portal-backend` | [Go server](services/backend/) and [GraphQL allowlist](services/authz/graphql-whitelist/) |
+| `portal-feeder` | [Go feeder](services/feeder/) for Kong, CKAN, Prometheus and seed imports |
+| `portal-provisioner` | [Go provisioner](services/provisioner/) for SDX and gateway operations |
+| `portal-migrate` | [Portal database migration CLI](services/backend/README.md) with PostgreSQL 14 tools |
 | `keycloak-authz-cedar` | Cedar authorization service |
 | `keycloak-authz-cedar-migrate` | Keycloak authorization export, validation and import CLI |
 
-Both Cedar images use the checked-out `keycloak-authz-cedar/` module when present. Until that module lands, the workflow checks out only that directory from a pinned commit of `feature/aps-v2` in this repository. The OCI revision label records the Cedar source commit in that case. Update the pinned `ref` in the workflow to pick up later Cedar changes. The CLI uses a separate [Dockerfile](.github/docker/cedar-migrate.Dockerfile) because the service build context excludes migration tools.
+Both Cedar images use the checked-out `keycloak-authz-cedar/` module when present. Until that module lands, the workflow checks out only that directory from a pinned commit of `feature/aps-v2` in this repository. The OCI revision label records the Cedar source commit in that case. Update the pinned `ref` in the workflow to pick up later Cedar changes. The CLI uses a separate [Dockerfile](tools/cedar-migrate/Dockerfile) because the service build context excludes migration tools.
 
 ## Kubernetes deployment
 
@@ -158,12 +160,10 @@ docker run -ti --rm --name proxy -p 4180:4180 \
 1. Start the provisioner
 
    ```sh
-   cd provisioner-api
-   set -a; source .env.local; set +a;
-   npm run dev | npx pino-pretty
+   docker compose up --build provisioner
    ```
 
-The provisioner is now live at http://provisioner.localtest.me:3030 and should auto-update on code changes.
+The provisioner is now live at http://provisioner.localtest.me:3030.
 
 ## Design
 
@@ -221,7 +221,7 @@ Switching namespaces will result in getting a new RPT that has the relevant perm
 | Delete Gateway Config                      | UMA `Namespace` Resource Permission `GatewayConfig.Publish`                         |
 | Namespace Profile (Org and Contacts)       | UMA `Namespace` Resource Permission `Namespace.Admin`                               |
 
-Source: `src/authz`
+Source: `services/authz`
 
 ### 5. Ingestor
 
@@ -239,7 +239,7 @@ Currently support feeders:
 - Kong
 - Prometheus
 
-Source: `feeds`
+Source: `services/feeder`
 
 ## Development
 

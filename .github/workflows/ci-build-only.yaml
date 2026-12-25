@@ -18,7 +18,7 @@ jobs:
       packages: write # 🚀 Crucial permission needed to push to ghcr.io
     with:
       name: provisioner-svc
-      context: ./provisioner-api
+      context: ./services/provisioner
 
   build-others:
     runs-on: ubuntu-latest
@@ -82,8 +82,8 @@ jobs:
         with:
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache
-          context: feeds
-          file: feeds/Dockerfile
+          context: services/feeder
+          file: services/feeder/Dockerfile
           tags: ${{ steps.docker_meta_feeder.outputs.tags }}
           push: true
           build-args: |

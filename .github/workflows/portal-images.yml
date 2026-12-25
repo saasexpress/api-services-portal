@@ -4,8 +4,8 @@ on:
   pull_request:
     paths:
       - 'frontend/**'
-      - 'backend/**'
-      - 'src/authz/graphql-whitelist/**'
+      - 'services/**'
+      - 'tools/**'
       - 'keycloak-authz-cedar/**'
       - '.dockerignore'
       - '.github/docker/**'
@@ -36,12 +36,18 @@ jobs:
           - image: portal-frontend
             context: ./frontend
             file: frontend/Dockerfile
+          - image: portal-feeder
+            context: ./services/feeder
+            file: services/feeder/Dockerfile
+          - image: portal-provisioner
+            context: ./services/provisioner
+            file: services/provisioner/Dockerfile
           - image: portal-backend
             context: .
-            file: backend/Dockerfile
+            file: services/backend/Dockerfile
           - image: portal-migrate
             context: .
-            file: backend/Dockerfile
+            file: services/backend/Dockerfile
             target: migration
           - image: keycloak-authz-cedar
             context: ./keycloak-authz-cedar
@@ -49,7 +55,7 @@ jobs:
             cedar: true
           - image: keycloak-authz-cedar-migrate
             context: .
-            file: .github/docker/cedar-migrate.Dockerfile
+            file: tools/cedar-migrate/Dockerfile
             cedar: true
     steps:
       - uses: actions/checkout@v6

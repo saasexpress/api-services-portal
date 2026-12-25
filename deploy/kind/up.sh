@@ -38,11 +38,11 @@ if [[ ${APS_REUSE_LOADED_IMAGES:-0} != 1 ]]; then
     cedar=$work/keycloak-authz-cedar
   fi
   "$engine" build -t localhost/portal-frontend:ci-check frontend
-  "$engine" build -f backend/Dockerfile -t localhost/portal-backend:chart .
-  "$engine" build -f backend/Dockerfile --target migration -t localhost/portal-migrate:ci-check .
+  "$engine" build -f services/backend/Dockerfile -t localhost/portal-backend:chart .
+  "$engine" build -f services/backend/Dockerfile --target migration -t localhost/portal-migrate:ci-check .
   "$engine" build -t localhost/keycloak-authz-cedar:ci-check "$cedar"
-  "$engine" build -t localhost/keycloak-authz-cedar-migrate:ci-check -f .github/docker/cedar-migrate.Dockerfile "$(dirname "$cedar")"
-  "$engine" build -t localhost/feeder:chart feeds
+  "$engine" build -t localhost/keycloak-authz-cedar-migrate:ci-check -f tools/cedar-migrate/Dockerfile "$(dirname "$cedar")"
+  "$engine" build -t localhost/feeder:chart services/feeder
   if ! "$engine" image inspect localhost/kong:kong-local >/dev/null 2>&1; then
     "$engine" build -t localhost/kong:kong-local local/kong
   fi

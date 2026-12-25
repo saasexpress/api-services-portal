@@ -15,6 +15,7 @@ COPY src/*.json ./
 RUN npm install --legacy-peer-deps
 
 COPY src ./
+COPY services/authz ./authz
 
 RUN COOKIE_SECRET=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))') npm run build
 

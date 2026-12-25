@@ -93,7 +93,7 @@ services:
     image: portal-backend:dev
     build:
       context: .
-      dockerfile: backend/Dockerfile
+      dockerfile: services/backend/Dockerfile
     depends_on:
       portal-ui:
         condition: service_healthy
@@ -103,6 +103,7 @@ services:
       # The legacy internal URL includes /feed. Only publish the public listener.
       FEED_ADDR: ":3000"
       PORTAL_ADDR: ":3002"
+      GWA_CLI_CLIENT_ID: gwa-cli
       SDX_KONG_ADMIN_URL: http://kong-sdx-control.localtest.me:8001
       KONG_LIMIT_REDIS_HOST: redis-master
       KONG_LIMIT_REDIS_PASSWORD: s3cr3t
@@ -131,10 +132,8 @@ services:
     depends_on:
       - oauth2-proxy
     build:
-      context: ./feeds
+      context: ./services/feeder
       dockerfile: Dockerfile
-      secrets:
-        - npm_token
     env_file:
       - ./local/feeds/.env.local
     restart: on-failure
@@ -148,10 +147,8 @@ services:
     container_name: provisioner
     image: provisioner:latest
     build:
-      context: ./provisioner-api
+      context: ./services/provisioner
       dockerfile: Dockerfile
-      secrets:
-        - npm_token
     env_file:
       - ./local/provisioner/.env.local
     environment:
@@ -159,12 +156,7 @@ services:
       PARTNER_PORT: 3031
     restart: on-failure
     healthcheck:
-      # The partner listener starts last; readiness implies both ports bound.
-      test:
-        - CMD
-        - node
-        - -e
-        - 'require("node:net").connect(Number(process.env.PARTNER_PORT||3001),"127.0.0.1").on("connect",()=>process.exit(0)).on("error",()=>process.exit(1)).setTimeout(2000,()=>process.exit(1))'
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:$${PARTNER_PORT:-3001}/health']
       interval: 5s
       timeout: 3s
       retries: 12

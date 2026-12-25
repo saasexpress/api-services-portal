@@ -8,3 +8,4 @@ src/dist
 _data
 **/node_modules
 __coverage__
+src/authz

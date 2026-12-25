@@ -10,7 +10,7 @@ function files(dir, extension) {
 }
 
 test('built GraphQL templates are present verbatim in the Go allowlist', () => {
-  const allowlist = new Set(files('../src/authz/graphql-whitelist', '.gql'));
+  const allowlist = new Set(files('../services/authz/graphql-whitelist', '.gql'));
   const queries = new Set();
   for (const chunk of files('dist/assets', '.js')) {
     for (const [, document] of chunk.matchAll(

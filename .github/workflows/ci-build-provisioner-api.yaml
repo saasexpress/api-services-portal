@@ -15,7 +15,7 @@ jobs:
       packages: write # 🚀 Crucial permission needed to push to ghcr.io
     with:
       name: provisioner-svc
-      context: ./provisioner-api
+      context: ./services/provisioner
 
   deploy:
     if: github.repository == 'bcgov/api-services-portal'
