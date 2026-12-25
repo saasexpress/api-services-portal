@@ -75,4 +75,4 @@ upstreamConfig:
       path: /
       proxyWebSockets: true
       timeout: 30s
-      uri: http://apsportal.localtest.me:3000
+      uri: http://apsportal.localtest.me:3002

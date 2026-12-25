@@ -1,0 +1,69 @@
+{
+  "organization-admin": {
+    "label": "Organization Administrator",
+    "permissions": [
+      {
+        "resourceType": "organization",
+        "scopes": [
+          "GroupAccess.Manage",
+          "Namespace.Assign",
+          "Dataset.Manage"
+        ]
+      },
+      {
+        "resourceType": "namespace",
+        "scopes": [
+          "Namespace.View"
+        ]
+      }
+    ]
+  },
+  "system-admin": {
+    "label": "System Administrator",
+    "permissions": [
+      {
+        "resourceType": "organization",
+        "scopes": [
+          "System.Manage"
+        ]
+      }
+    ]
+  },
+  "subsystem-owner": {
+    "label": "Subsystem Owner",
+    "permissions": [
+      {
+        "resourceType": "namespace",
+        "scopes": [
+          "Namespace.View",
+          "Subsystem.Manage"
+        ]
+      }
+    ]
+  },
+  "tech-lead": {
+    "label": "System Technical Lead",
+    "permissions": [
+      {
+        "resourceType": "namespace",
+        "scopes": [
+          "Namespace.View",
+          "Subsystem.Manage",
+          "GatewayPattern.Publish"
+        ]
+      }
+    ]
+  },
+  "access-manager": {
+    "label": "Access Manager",
+    "permissions": [
+      {
+        "resourceType": "namespace",
+        "scopes": [
+          "Namespace.View",
+          "Connection.Manage"
+        ]
+      }
+    ]
+  }
+}

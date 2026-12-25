@@ -19,18 +19,11 @@ COPY --chown=node src/nyc.config.js ./
 USER root
 RUN --mount=type=secret,id=npm_token \
   ( [ ! -s /run/secrets/npm_token ] || npm config set //registry.npmjs.org/:_authToken="$(cat /run/secrets/npm_token)" ) && \
-  npm install --legacy-peer-deps && chown -R node:node /app
+  npm ci --legacy-peer-deps --no-audit && rm -f "$HOME/.npmrc" && chown -R node:node /app
 USER node
 
 COPY --chown=node src ./
 
-RUN npx nyc instrument --compact=false . --in-place
-
-ENV TEST_COVERAGE=on
-
-RUN COOKIE_SECRET=$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))') npm run build
-
-ENV HOME=/home/node
-
-ENTRYPOINT [ "npm", "run" ]
-CMD [ "start"]
+ENV NODE_ENV=production
+RUN NODE_OPTIONS=--openssl-legacy-provider ./node_modules/.bin/next build ./nextapp
+ENTRYPOINT ["/app/node_modules/.bin/next","start","./nextapp","-p","3000"]

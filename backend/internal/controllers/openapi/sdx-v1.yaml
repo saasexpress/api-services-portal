@@ -1,0 +1,2204 @@
+components:
+    examples: {}
+    headers: {}
+    parameters: {}
+    requestBodies: {}
+    responses: {}
+    schemas:
+        PersonalActivityDetail:
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+                params:
+                    properties: {}
+                    additionalProperties:
+                        type: string
+                    type: object
+                activityAt: {}
+                blob: {}
+                result:
+                    type: string
+            required:
+                - message
+                - params
+                - activityAt
+                - result
+            type: object
+            additionalProperties: false
+        ActivitySortOptions:
+            type: string
+            enum:
+                - createdAtDesc
+                - createdAtAsc
+        ActivityDetail:
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+                params:
+                    properties: {}
+                    additionalProperties:
+                        type: string
+                    type: object
+                activityAt: {}
+                blob: {}
+            required:
+                - message
+                - params
+                - activityAt
+            type: object
+            additionalProperties: false
+        MemberOrganization:
+            properties:
+                memberClass:
+                    type: string
+                memberId:
+                    type: string
+            required:
+                - memberClass
+                - memberId
+            type: object
+            additionalProperties: false
+        UserReference:
+            properties:
+                id:
+                    type: string
+                email:
+                    type: string
+                name:
+                    type: string
+            type: object
+            additionalProperties: false
+        GroupMember:
+            properties:
+                member:
+                    $ref: '#/components/schemas/UserReference'
+                roles:
+                    items:
+                        type: string
+                    type: array
+            required:
+                - member
+                - roles
+            type: object
+            additionalProperties: false
+        CatalogOrganizationDetail:
+            properties:
+                name:
+                    type: string
+                title:
+                    type: string
+                description:
+                    type: string
+                publicBodyId:
+                    type: string
+                member:
+                    $ref: '#/components/schemas/MemberOrganization'
+                access:
+                    items:
+                        $ref: '#/components/schemas/GroupMember'
+                    type: array
+                subsystems:
+                    items:
+                        properties:
+                            serviceCount:
+                                type: number
+                                format: double
+                            clientId:
+                                type: string
+                            description:
+                                type: string
+                            name:
+                                type: string
+                        required:
+                            - serviceCount
+                            - clientId
+                            - name
+                        type: object
+                    type: array
+            required:
+                - name
+                - title
+                - member
+            type: object
+            additionalProperties: false
+        SubsystemEntry:
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+                clientId:
+                    type: string
+                privacyZone:
+                    type: string
+                organization:
+                    properties:
+                        orgUnit:
+                            type: string
+                        title:
+                            type: string
+                        description:
+                            type: string
+                        name:
+                            type: string
+                    required:
+                        - name
+                    type: object
+                member:
+                    properties:
+                        memberId:
+                            type: string
+                        memberClass:
+                            type: string
+                    required:
+                        - memberId
+                        - memberClass
+                    type: object
+                gateway:
+                    properties:
+                        permissions:
+                            properties:
+                                domains:
+                                    items: {type: string}
+                                    type: array
+                                dataPlane:
+                                    type: string
+                            required:
+                                - domains
+                                - dataPlane
+                            type: object
+                        id:
+                            type: string
+                    required:
+                        - id
+                    type: object
+                access:
+                    items:
+                        $ref: '#/components/schemas/GroupMember'
+                    type: array
+                integrationClientIds:
+                    items:
+                        type: string
+                    type: array
+                runtimeGroups:
+                    items:
+                        properties:
+                            consumerEndpoint:
+                                type: string
+                            sdxEndpoint:
+                                type: string
+                            host:
+                                type: string
+                            environment:
+                                type: string
+                            name:
+                                type: string
+                        required:
+                            - consumerEndpoint
+                            - sdxEndpoint
+                            - host
+                            - environment
+                            - name
+                        type: object
+                    type: array
+            required:
+                - name
+                - clientId
+                - integrationClientIds
+            type: object
+            additionalProperties: false
+        CatalogServiceDetail:
+            properties:
+                name:
+                    type: string
+                title:
+                    type: string
+                version:
+                    type: string
+                specVersion:
+                    type: string
+                summary:
+                    type: string
+                description:
+                    type: string
+                operations:
+                    items:
+                        properties:
+                            scopes:
+                                items:
+                                    properties: {description: {type: string}, name: {type: string}}
+                                    required: [name]
+                                    type: object
+                                type: array
+                            tags:
+                                items:
+                                    type: string
+                                type: array
+                            summary:
+                                type: string
+                            path:
+                                type: string
+                            method:
+                                type: string
+                            operationId:
+                                type: string
+                        required:
+                            - scopes
+                            - path
+                            - method
+                        type: object
+                    type: array
+            required:
+                - name
+                - title
+                - version
+                - operations
+            type: object
+            additionalProperties: false
+        ResourceScope:
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+            required:
+                - name
+            type: object
+            additionalProperties: false
+        ServiceCatalogEntry:
+            properties:
+                name:
+                    type: string
+                environment:
+                    type: string
+                title:
+                    type: string
+                version:
+                    type: string
+                summary:
+                    type: string
+                description:
+                    type: string
+                operations:
+                    items:
+                        properties:
+                            scopes:
+                                items:
+                                    $ref: '#/components/schemas/ResourceScope'
+                                type: array
+                            path:
+                                type: string
+                            method:
+                                type: string
+                            summary:
+                                type: string
+                            operationId:
+                                type: string
+                        required:
+                            - path
+                            - method
+                            - summary
+                            - operationId
+                        type: object
+                    type: array
+                spec:
+                    type: string
+                specVersion:
+                    type: string
+                upstreamUrl:
+                    type: string
+                subsystem:
+                    $ref: '#/components/schemas/SubsystemEntry'
+            required:
+                - name
+                - environment
+                - title
+                - version
+                - description
+                - operations
+                - specVersion
+                - subsystem
+            type: object
+            additionalProperties: false
+        MissingCredentialsJSON:
+            properties:
+                code:
+                    type: string
+                    enum:
+                        - credentials_required
+                        - invalid_token
+                message:
+                    type: string
+                    enum:
+                        - 'No authorization token was found'
+                        - 'Missing authorization scope. (403)'
+            required:
+                - code
+                - message
+            type: object
+            additionalProperties: false
+        ScopedServiceOperations:
+            properties:
+                name:
+                    type: string
+                environment:
+                    type: string
+                specVersion:
+                    type: string
+                version:
+                    type: string
+                subsystem:
+                    $ref: '#/components/schemas/SubsystemEntry'
+                operationIds:
+                    items:
+                        type: string
+                    type: array
+            required:
+                - name
+                - environment
+                - specVersion
+                - version
+                - subsystem
+                - operationIds
+            type: object
+            additionalProperties: false
+        ResourceScopeEntry:
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+                namespace:
+                    type: string
+                resourceType:
+                    type: string
+                subResourceTypes:
+                    items:
+                        type: string
+                    type: array
+                action:
+                    type: string
+                services:
+                    items:
+                        $ref: '#/components/schemas/ScopedServiceOperations'
+                    type: array
+            required:
+                - name
+                - description
+                - namespace
+                - resourceType
+                - action
+                - services
+            type: object
+            additionalProperties: false
+        BatchResult:
+            properties:
+                status:
+                    type: number
+                    format: double
+                result:
+                    type: string
+                reason:
+                    type: string
+                id:
+                    type: string
+                refKey:
+                    type: string
+                ownedBy:
+                    type: string
+                childResults:
+                    items:
+                        $ref: '#/components/schemas/BatchResult'
+                    type: array
+            required:
+                - status
+                - result
+            type: object
+            additionalProperties: false
+        ConnectionRequestInput:
+            properties:
+                clientId:
+                    type: string
+                serviceId:
+                    type: string
+                isApproved:
+                    type: boolean
+                isActive:
+                    type: boolean
+                environment:
+                    type: string
+                policyVersion:
+                    type: string
+                requesterDetails: {}
+                clientResources:
+                    description: 'Managed security settings are read-only on existing SDX.R1.00 connections.'
+                serviceResources:
+                    description: 'Managed security settings are read-only on existing SDX.R1.00 connections.'
+                proposedConfiguration:
+                    properties:
+                        serviceResources: {}
+                        clientResources: {}
+                        requesterDetails: {}
+                        environment:
+                            type: string
+                        policyVersion:
+                            type: string
+                    type: object
+                lifecycleIntent:
+                    properties:
+                        confirmAbandonRevoke:
+                            type: boolean
+                        phase:
+                            type: string
+                            enum:
+                                - provision
+                                - deprovision
+                                - delete
+                        operationId:
+                            type: string
+                        action:
+                            type: string
+                            enum:
+                                - activate
+                                - deactivate
+                                - retry
+                                - revoke
+                    required:
+                        - phase
+                        - operationId
+                        - action
+                    type: object
+                provisionerStatus:
+                    properties:
+                        spec:
+                            type: string
+                        endpoint:
+                            type: string
+                        operationId:
+                            type: string
+                        operation:
+                            type: string
+                            enum:
+                                - provision
+                                - deprovision
+                        status:
+                            type: string
+                            enum:
+                                - pending
+                                - provisioned
+                                - deprovisioning
+                                - deprovisioned
+                                - failed
+                        message:
+                            type: string
+                    required:
+                        - status
+                        - message
+                    type: object
+            required:
+                - clientId
+                - serviceId
+            type: object
+            additionalProperties: false
+        ConnectionApprovalInput:
+            properties:
+                clientId:
+                    type: string
+                serviceId:
+                    type: string
+                isApproved:
+                    type: boolean
+                isActive:
+                    type: boolean
+            required:
+                - clientId
+                - serviceId
+                - isApproved
+            type: object
+            additionalProperties: false
+        ProvisionerStatus:
+            properties:
+                name:
+                    type: string
+                message:
+                    type: string
+                status:
+                    type: string
+                    enum:
+                        - pending
+                        - provisioned
+                        - deprovisioning
+                        - deprovisioned
+                        - failed
+                operation:
+                    type: string
+                    enum:
+                        - provision
+                        - deprovision
+                operationId:
+                    type: string
+                endpoint:
+                    type: string
+                spec:
+                    type: string
+            type: object
+            additionalProperties: false
+        LifecycleActionAvailability:
+            properties:
+                allowed:
+                    type: boolean
+                requiresConfirmation:
+                    type: boolean
+                message:
+                    type: string
+            required:
+                - allowed
+            type: object
+            additionalProperties: false
+        ConnectionLifecycleActions:
+            properties:
+                activate:
+                    $ref: '#/components/schemas/LifecycleActionAvailability'
+                deactivate:
+                    $ref: '#/components/schemas/LifecycleActionAvailability'
+                retry:
+                    $ref: '#/components/schemas/LifecycleActionAvailability'
+                revoke:
+                    $ref: '#/components/schemas/LifecycleActionAvailability'
+            required:
+                - activate
+                - deactivate
+                - retry
+                - revoke
+            type: object
+            additionalProperties: false
+        ConnectionRequest:
+            properties:
+                id:
+                    type: string
+                clientId:
+                    type: string
+                serviceId:
+                    type: string
+                isApproved:
+                    type: boolean
+                isActive:
+                    type: boolean
+                scopes:
+                    type: string
+                policyVersion:
+                    type: string
+                environment:
+                    type: string
+                provisionerStatus:
+                    $ref: '#/components/schemas/ProvisionerStatus'
+                requesterDetails: {}
+                clientResources: {}
+                serviceResources: {}
+                proposedConfiguration: {}
+                lifecycleIntent: {}
+                lifecycleActions:
+                    $ref: '#/components/schemas/ConnectionLifecycleActions'
+            type: object
+            additionalProperties: false
+            example:
+                clientId: client-123
+                serviceId: service-456
+                isApproved: false
+                isActive: false
+        ConnectionLifecycleActionInput:
+            properties:
+                action:
+                    type: string
+                    enum:
+                        - activate
+                        - deactivate
+                        - retry
+                confirmAbandonRevoke:
+                    type: boolean
+            required:
+                - action
+            type: object
+            additionalProperties: false
+        UnauthorizedJSON:
+            properties:
+                code:
+                    type: string
+                    enum:
+                        - invalid_token
+                    nullable: false
+                message:
+                    type: string
+                    enum:
+                        - 'Missing authorization scope. (403)'
+                    nullable: false
+            required:
+                - code
+                - message
+            type: object
+            additionalProperties: false
+        ValidateErrorJSON:
+            properties:
+                code:
+                    type: string
+                    enum:
+                        - validation_error
+                    nullable: false
+                message:
+                    type: string
+                    enum:
+                        - 'Invalid input'
+                    nullable: false
+                fields:
+                    properties: {}
+                    additionalProperties:
+                        properties:
+                            message:
+                                type: string
+                        required:
+                            - message
+                        type: object
+                    type: object
+            required:
+                - code
+                - message
+                - fields
+            type: object
+            additionalProperties: false
+        GatewayPatternConfigRequest:
+            properties:
+                parameters:
+                    properties: {}
+                    additionalProperties: {}
+                    type: object
+            required:
+                - parameters
+            type: object
+            additionalProperties: false
+            example:
+                pattern: sdx-p2p-consumer.r1
+                parameters:
+                    clientId: LAB.MIN.FOOD.MY-UI
+                    serviceId: LAB.MIN.FOOD.CASE-MANAGEMENT.v1
+                    upstreamUrl: httpbun.com
+        CreateNewKeyInput:
+            properties:
+                runtimeGroupName:
+                    type: string
+                environment:
+                    type: string
+            required:
+                - runtimeGroupName
+                - environment
+            type: object
+            additionalProperties: false
+        ConflictJSON:
+            properties:
+                code:
+                    type: string
+                    enum:
+                        - conflict
+                    nullable: false
+                message:
+                    type: string
+            required:
+                - code
+                - message
+            type: object
+            additionalProperties: false
+        RuntimeGroupInput:
+            properties:
+                name:
+                    type: string
+                environment:
+                    type: string
+                sdxEndpoint:
+                    type: string
+                consumerEndpoint:
+                    type: string
+                hostedOrganizations:
+                    items:
+                        type: string
+                    type: array
+            required:
+                - name
+                - environment
+            type: object
+            additionalProperties: false
+        OrganizationRefID:
+            type: string
+        RuntimeGroup:
+            properties:
+                name:
+                    type: string
+                environment:
+                    type: string
+                host:
+                    type: string
+                sdxEndpoint:
+                    type: string
+                consumerEndpoint:
+                    type: string
+                gatewayId:
+                    type: string
+                organization:
+                    $ref: '#/components/schemas/OrganizationRefID'
+                hostedOrganizations:
+                    items:
+                        $ref: '#/components/schemas/OrganizationRefID'
+                    type: array
+            type: object
+            additionalProperties: false
+            example:
+                name: edge1
+                environment: dev
+                gatewayId: gw-abc
+                host: edge1.dev.servers.sdx
+                sdxEndpoint: '10.10.10.10:443'
+                consumerEndpoint: '10.0.0.11:6443'
+                hostedOrganizations:
+                    - ministry-of-citizens-services
+                    - ministry-of-health
+        SubsystemIntegration:
+            properties:
+                integrationClientId:
+                    type: string
+                subsystemId:
+                    type: string
+            type: object
+            additionalProperties: false
+        SubsystemInput:
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+                privacyZone:
+                    type: string
+                environments:
+                    items:
+                        type: string
+                    type: array
+                integrations:
+                    items:
+                        $ref: '#/components/schemas/SubsystemIntegration'
+                    type: array
+            required:
+                - name
+            type: object
+            additionalProperties: false
+        Subsystem:
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+                gatewayId:
+                    type: string
+                privacyZone:
+                    type: string
+                organization:
+                    $ref: '#/components/schemas/OrganizationRefID'
+                integrations:
+                    items:
+                        $ref: '#/components/schemas/SubsystemIntegration'
+                    type: array
+            type: object
+            additionalProperties: false
+            example:
+                name: my-new-subsystem
+        GroupMembership:
+            properties:
+                name:
+                    type: string
+                parent:
+                    type: string
+                members:
+                    items:
+                        $ref: '#/components/schemas/GroupMember'
+                    type: array
+            type: object
+            additionalProperties: false
+    securitySchemes:
+        jwt:
+            type: oauth2
+            description: 'Authz Client Credential'
+            flows:
+                clientCredentials:
+                    tokenUrl: 'https://token_endpoint'
+                    scopes:
+                        Namespace.Manage: 'Manage namespaces'
+                        GatewayConfig.Publish: 'Publish gateway configurations'
+                        Namespace.Assign: 'Organization-level scope for managing gateways'
+                        System.Manage: 'System-level scope for managing organization system and services'
+        portal:
+            type: http
+            description: 'Authz Portal Login'
+            scheme: bearer
+            bearerFormat: JWT
+        openid:
+            type: openIdConnect
+            description: 'OIDC Login'
+            openIdConnectUrl: 'https://well_known_endpoint'
+info:
+    title: 'SDX Member API'
+    version: 1.0.0
+    description: 'Secure Data Exchange (SDX) by the Government of the Province of BC'
+    license:
+        name: MIT
+    contact:
+        name: 'BC Gov APS'
+openapi: 3.0.0
+paths:
+    /activity:
+        get:
+            operationId: listPersonalActivity
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/PersonalActivityDetail'
+                                type: array
+                '403':
+                    description: 'The authenticated user has no email address'
+            description: 'List activity associated with the authenticated caller''s email.'
+            summary: 'List my activity'
+            tags:
+                - Activity
+            security:
+                -
+                    jwt: []
+            parameters:
+                -
+                    description: 'Use me to match the authenticated user''s email'
+                    in: query
+                    name: filter
+                    required: true
+                    schema:
+                        type: string
+                        enum:
+                            - me
+                -
+                    description: 'Maximum records to return (capped at 100)'
+                    in: query
+                    name: first
+                    required: false
+                    schema:
+                        default: 20
+                        format: double
+                        type: number
+                -
+                    description: 'Records to skip for pagination'
+                    in: query
+                    name: skip
+                    required: false
+                    schema:
+                        default: 0
+                        format: double
+                        type: number
+                -
+                    in: query
+                    name: sortBy
+                    required: false
+                    schema:
+                        $ref: '#/components/schemas/ActivitySortOptions'
+    /catalog/activity:
+        get:
+            operationId: listPublicActivity
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/ActivityDetail'
+                                type: array
+            description: 'Retrieve public organization-level activity for the SDX catalog.'
+            summary: 'List public organization activity'
+            tags:
+                - Catalog
+            security: []
+            parameters:
+                -
+                    description: 'Optional organization name filter'
+                    in: query
+                    name: organization
+                    required: false
+                    schema:
+                        type: string
+                -
+                    description: 'Maximum records to return (capped at 100)'
+                    in: query
+                    name: first
+                    required: false
+                    schema:
+                        default: 20
+                        format: double
+                        type: number
+                -
+                    description: 'Records to skip for pagination'
+                    in: query
+                    name: skip
+                    required: false
+                    schema:
+                        default: 0
+                        format: double
+                        type: number
+    /catalog/organizations:
+        get:
+            operationId: organization-list
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                items: {}
+                                type: array
+            tags:
+                - Catalog
+            security: []
+            parameters: []
+    '/catalog/organizations/{name}':
+        get:
+            operationId: organization-get
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CatalogOrganizationDetail'
+            description: 'Retrieve details for a specific organization in the catalog by name.'
+            summary: 'Retrieve details for an organization'
+            tags:
+                - Catalog
+            security: []
+            parameters:
+                -
+                    description: '- Organization name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+                -
+                    in: query
+                    name: includeAccess
+                    required: false
+                    schema:
+                        default: false
+                        type: boolean
+                -
+                    in: query
+                    name: includeSubsystems
+                    required: false
+                    schema:
+                        default: false
+                        type: boolean
+    /catalog/subsystems:
+        get:
+            operationId: subsystems-list
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/SubsystemEntry'
+                                type: array
+            tags:
+                - Catalog
+            security: []
+            parameters:
+                -
+                    in: query
+                    name: integrationClientId
+                    required: false
+                    schema:
+                        type: string
+    '/catalog/subsystems/{name}':
+        get:
+            operationId: get-subsystem
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                allOf:
+                                    - {$ref: '#/components/schemas/SubsystemEntry'}
+                                    - {properties: {services: {items: {$ref: '#/components/schemas/CatalogServiceDetail'}, type: array}}, type: object}
+            tags:
+                - Catalog
+            security: []
+            parameters:
+                -
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+                -
+                    in: query
+                    name: includeAccess
+                    required: false
+                    schema:
+                        default: false
+                        type: boolean
+                -
+                    in: query
+                    name: includeServices
+                    required: false
+                    schema:
+                        default: false
+                        type: boolean
+    /catalog/services:
+        get:
+            operationId: listServiceCatalog
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/ServiceCatalogEntry'
+                                type: array
+                            examples:
+                                'Example 1':
+                                    value: [{name: LAB.MIN.CITZ.SAMPLE-API.v1, environment: lab, title: 'Sample OAS Service', version: 1.0.0, specVersion: openapi-3.1.0, summary: 'A sample OpenAPI service', description: 'This is a sample service defined by an OpenAPI specification.', subsystem: {name: SAMPLE-SUBSYS, description: 'A sample subsystem for demonstration purposes', clientId: MIN.CITZ.SAMPLE-SUBSYS, organization: {name: sample-organization}, member: {memberClass: MIN, memberId: CITZ}, integrationClientIds: [client-x-12343]}, operations: [{method: GET, path: /users, operationId: getUsers, summary: 'Retrieve a list of users'}]}]
+                '401':
+                    description: Unauthorized
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MissingCredentialsJSON'
+                            examples:
+                                'Example 1':
+                                    value: {code: credentials_required, message: 'No authorization token was found'}
+            description: 'Retrieve a list of services available in the SDX service catalog.'
+            summary: 'List of services in catalog'
+            tags:
+                - Catalog
+            security: []
+            parameters: []
+    /catalog/scopes:
+        get:
+            operationId: listScopeCatalog
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/ResourceScopeEntry'
+                                type: array
+                            examples:
+                                'Example 1':
+                                    value: [{name: 'sdpr:case:read', description: 'Permission to read case information', namespace: sdpr, resourceType: case, action: read, services: [{name: LAB.MIN.CITZ.SAMPLE-API.v1, environment: lab, specVersion: 1.0.0, version: 1.0.0, operationIds: [getUsers], subsystem: {name: SAMPLE-SUBSYS, description: 'A sample subsystem for demonstration purposes', clientId: MIN.CITZ.SAMPLE-SUBSYS, organization: {name: sample-organization}, member: {memberClass: MIN, memberId: CITZ}, integrationClientIds: [client-x-12343]}}]}]
+                '401':
+                    description: Unauthorized
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/MissingCredentialsJSON'
+                            examples:
+                                'Example 1':
+                                    value: {code: credentials_required, message: 'No authorization token was found'}
+            description: 'Retrieve a list of resource scopes registered in the SDX service catalog.'
+            summary: 'List of resource scopes in catalog'
+            tags:
+                - Catalog
+            security: []
+            parameters: []
+    '/catalog/services/{name}':
+        get:
+            operationId: getOASService
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ServiceCatalogEntry'
+            description: 'Retrieve details for a specific service in the catalog by name.'
+            summary: 'Retrieve details for a service'
+            tags:
+                - Catalog
+            security: []
+            parameters:
+                -
+                    description: '- Service name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+    '/catalog/services/{name}/oas-spec':
+        get:
+            operationId: getOASServiceSpec
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema: {}
+            description: 'Retrieve the Service OpenAPI Specification in JSON format'
+            summary: 'Retrieve a Service OpenAPI Specification in JSON format'
+            tags:
+                - Catalog
+            security: []
+            parameters:
+                -
+                    description: '- Service name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/activity':
+        get:
+            operationId: listOrganizationActivity
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/ActivityDetail'
+                                type: array
+            description: "Retrieve organization activity including gateway administration events and\norganization-scoped SDX activity (connections, subsystems, services, etc.).\n\nCallers with org-wide `System.Manage` get the full activity feed. Callers who\nonly hold `Subsystem.Manage` also get the full feed, but only if they've been\ngranted `Subsystem.Manage` on at least one subsystem gateway belonging to\nthis organization; otherwise the request is denied.\n\n> `Required Scope:` System.Manage or Subsystem.Manage"
+            summary: 'List organization activity'
+            tags:
+                - Organizations
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Subsystem.Manage
+            parameters:
+                -
+                    description: 'Organization name'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: 'Maximum records to return (capped at 100)'
+                    in: query
+                    name: first
+                    required: false
+                    schema:
+                        default: 20
+                        format: double
+                        type: number
+                -
+                    description: 'Records to skip for pagination'
+                    in: query
+                    name: skip
+                    required: false
+                    schema:
+                        default: 0
+                        format: double
+                        type: number
+                -
+                    in: query
+                    name: sortBy
+                    required: false
+                    schema:
+                        $ref: '#/components/schemas/ActivitySortOptions'
+    '/organizations/{org}/connections':
+        put:
+            operationId: upsertConnection
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+            description: "Add or update a connection request\n> `Required Scope:` System.Manage or Subsystem.Manage"
+            tags:
+                - Connections
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Subsystem.Manage
+            parameters:
+                -
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConnectionRequestInput'
+        get:
+            operationId: listConnections
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/ConnectionRequest'
+                                type: array
+            description: "List connection requests for the specified organization.\n\nCallers with org-wide `System.Manage` see every connection touching the org. Callers who\nonly hold `Connection.Manage` and/or `Subsystem.Manage` (no `System.Manage`) instead see\nonly connections for services belonging to the subsystem gateways they've been granted\neither of those scopes on.\n\n`provisionerStatus` describes the current provisioning or deprovisioning operation.\nUse the lifecycle endpoint for explicit Activate, Deactivate, Retry, and Revoke actions.\n\n> `Required Scope:` System.Manage, Connection.Manage, or Subsystem.Manage"
+            tags:
+                - Connections
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Connection.Manage
+                        - Subsystem.Manage
+            parameters:
+                -
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/connections/approval':
+        put:
+            operationId: updateConnectionApproval
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+            description: "Approve a connection request (`isApproved: true`). Pass `isActive: true`\nto approve and activate an initial request in the same update. For an\napproved connection with proposed changes, true promotes the proposal and\nfalse discards it while preserving the approved connection and runtime state.\n\nTo reject an initial pending request, delete it with\n`DELETE /organizations/{org}/connections/{id}`. Use the lifecycle endpoint\nto revoke an approved connection.\n\n> `Required Scope:` Connection.Manage"
+            tags:
+                - Connections
+            security:
+                -
+                    jwt:
+                        - Connection.Manage
+            parameters:
+                -
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConnectionApprovalInput'
+    '/organizations/{org}/connections/{id}/lifecycle':
+        post:
+            operationId: runConnectionLifecycleAction
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+            description: "Run an explicit connection lifecycle action.\n\nActivate provisions the approved configuration. Deactivate removes runtime\naccess while retaining approval. Retry resumes the failed operation. Use\n`DELETE /organizations/{org}/connections/{id}?action=revoke` to revoke access.\n\n> `Required Scope:` System.Manage, Subsystem.Manage, or Connection.Manage"
+            tags:
+                - Connections
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Subsystem.Manage
+                        - Connection.Manage
+            parameters:
+                -
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    in: path
+                    name: id
+                    required: true
+                    schema:
+                        type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ConnectionLifecycleActionInput'
+    '/organizations/{org}/connections/{id}':
+        delete:
+            operationId: deleteConnection
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+            description: "Delete a pending connection request, or revoke an approved connection when\n`action=revoke`. Revoke removes access and deletes the record only after\ncleanup is verified; repeating it resumes or confirms a completed revoke.\n\n> `Required Scope:` System.Manage, Subsystem.Manage, or Connection.Manage"
+            tags:
+                - Connections
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Subsystem.Manage
+                        - Connection.Manage
+            parameters:
+                -
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    in: path
+                    name: id
+                    required: true
+                    schema:
+                        type: string
+                -
+                    in: query
+                    name: action
+                    required: false
+                    schema:
+                        type: string
+                        enum:
+                            - revoke
+    '/organizations/{org}/patterns/{pattern}':
+        put:
+            operationId: provisionConfigFromPattern
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema: {}
+                            examples:
+                                'Example 1':
+                                    value: {documents: [{kind: GatewayService, name: sdx.my-service, routes: []}]}
+                '401':
+                    description: Unauthorized
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/UnauthorizedJSON'
+                            examples:
+                                'Example 1':
+                                    value: {code: invalid_token, message: 'Missing authorization scope. (403)'}
+                '422':
+                    description: 'Validation Failed'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ValidateErrorJSON'
+                            examples:
+                                'Example 1':
+                                    value: {code: validation_error, message: 'Invalid input', fields: {pattern: {message: 'unsupported pattern'}}}
+            description: '> `Required Scope:` System.Manage or GatewayPattern.Publish'
+            summary: 'Provision gateway config from pre-defined patterns'
+            tags:
+                - Gateways
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - GatewayPattern.Publish
+            parameters:
+                -
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    in: path
+                    name: pattern
+                    required: true
+                    schema:
+                        type: string
+                -
+                    in: query
+                    name: action
+                    required: true
+                    schema:
+                        type: string
+                        enum:
+                            - preview
+                            - apply
+                            - diff
+                            - delete
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/GatewayPatternConfigRequest'
+    '/organizations/{org}/gateway':
+        put:
+            operationId: registerOrganizationGateway
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                properties:
+                                    gatewayId: {type: string}
+                                required:
+                                    - gatewayId
+                                type: object
+            description: 'Create a gateway for an organization.'
+            summary: 'Register a gateway for an organization'
+            tags:
+                - Gateways
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/keys':
+        post:
+            operationId: createNewKey
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema: {}
+            description: "Create a new key and CSR for an organization on a runtime group.\nThis will be used to sign messages that are transmitted through the runtime group."
+            summary: 'Create a new key and CSR for an organization on a runtime group'
+            tags:
+                - Subsystems
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateNewKeyInput'
+    '/organizations/{org}/runtime-groups':
+        put:
+            operationId: createRuntimeGroup
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+                '409':
+                    description: Conflict
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ConflictJSON'
+                            examples:
+                                'Example 1':
+                                    value: {code: conflict, message: 'Runtime group consumerEndpoint cannot be changed while an affected gateway contains routes.'}
+            description: "Creates or updates a runtime group configuration for the specified organization.\nThe runtime group defines settings for gateway instances including hosting details,\nendpoints, and network configuration.\n\n> `Required Scope:` System.Manage"
+            summary: 'Create or update a runtime group'
+            tags:
+                - 'Runtime Groups'
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+            requestBody:
+                description: '- Runtime group configuration details'
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RuntimeGroupInput'
+        get:
+            operationId: listRuntimeGroups
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/RuntimeGroup'
+                                type: array
+            description: "Returns either runtime groups owned by the organization or runtime groups\navailable/hosted for the organization, depending on the filter parameter.\n\n> `Required Scope:` System.Manage"
+            summary: 'Retrieve a list of runtime groups'
+            tags:
+                - 'Runtime Groups'
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: "- Filter type: 'owned' returns runtime groups owned by the org,\n  'available' returns runtime groups hosted/available to the org"
+                    in: query
+                    name: filter
+                    required: false
+                    schema:
+                        default: owned
+                        type: string
+                        enum:
+                            - owned
+                            - available
+    '/organizations/{org}/runtime-groups/{name}/environments/{environment}':
+        delete:
+            operationId: deleteRuntimeGroup
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+            description: "A runtime group can be deleted if there are no gateways associated with it.\nUse the force parameter to override and delete even if gateways exist (use with caution).\n\n> `Required Scope:` System.Manage"
+            summary: 'Delete a runtime group'
+            tags:
+                - 'Runtime Groups'
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Runtime group name to delete'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Environment of the runtime group'
+                    in: path
+                    name: environment
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- If true, force deletion even if gateways are associated'
+                    in: query
+                    name: force
+                    required: true
+                    schema:
+                        type: boolean
+    '/organizations/{org}/runtime-groups/{name}/gateway':
+        put:
+            operationId: registerRuntimeGroupGateway
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                properties:
+                                    gatewayId: {type: string}
+                                required:
+                                    - gatewayId
+                                type: object
+            description: "Creates a gateway for the specified runtime group. This involves creating necessary configurations\nand infrastructure to enable the runtime group gateway configuration to be hosted on its self.\n\nThe gateway is used to setup default routing policies for the runtime group (such as a default DENY).\n\n> `Required Scope:` System.Manage"
+            summary: 'Register a gateway for a runtime group'
+            tags:
+                - 'Runtime Groups'
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Runtime group name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/runtime-groups/{name}/environments/{environment}/tokens':
+        post:
+            operationId: generateOneTimeUseToken
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                properties:
+                                    token: {type: string}
+                                required:
+                                    - token
+                                type: object
+            description: "Generates a one-time-use token for a new certificate during a CSR\n\n> `Required Scope:` System.Manage"
+            summary: 'Generate a one-time-use token for a runtime group'
+            tags:
+                - 'Runtime Groups'
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Runtime group name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+                -
+                    in: path
+                    name: environment
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/oas-services':
+        put:
+            operationId: upsertOASService
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+            description: "Creates or updates an OAS service for the specified organization.\nThe OAS service is defined by an OpenAPI specification file uploaded as part of the request.\n\nThis endpoint processes the specification, creates necessary configurations, and registers\nthe service within the SDX environment.\n\n> `Required Scope:` System.Manage or Subsystem.Manage"
+            summary: 'Create or update an OAS service'
+            tags:
+                - Services
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Subsystem.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Subsystem name under which the service will be categorized'
+                    in: query
+                    name: subsystem
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- SDX environment label the service is published to (for example `stg`, `bct`, `bc`)'
+                    in: query
+                    name: environment
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Upstream URL the gateway should route requests to for this service'
+                    in: query
+                    name: upstreamUrl
+                    required: false
+                    schema:
+                        type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema: {}
+        get:
+            operationId: listOrganizationOASServices
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/ServiceCatalogEntry'
+                                type: array
+            description: "Retrieves a list of OAS services associated with the specified organization. Each service entry includes\ndetails such as its name, title, version, summary, description, and associated subsystem information.\n\nCallers with org-wide `System.Manage` see every service in the organization. Callers who\nonly hold `Subsystem.Manage` (no `System.Manage`) instead see only the services whose\ngateway they've been granted `Subsystem.Manage` on.\n\n> `Required Scope:` System.Manage or Subsystem.Manage"
+            summary: 'Retrieve a list of OAS services'
+            tags:
+                - Services
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Subsystem.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/oas-services/{name}':
+        get:
+            operationId: getOrganizationOASService
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ServiceCatalogEntry'
+            description: "Retrieves the details of a specific OAS service associated with the specified organization.\n\n> `Required Scope:` System.Manage or Subsystem.Manage"
+            summary: 'Retrieve an OAS service'
+            tags:
+                - Services
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Subsystem.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- OAS service name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+        delete:
+            operationId: deleteOrganizationOASService
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+            description: "Deletes an OAS service.  Must have no active connection requests.\n\n> `Required Scope:` System.Manage or Subsystem.Manage"
+            summary: 'Delete an OAS service'
+            tags:
+                - Services
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Subsystem.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- OAS service name to delete'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/oas-services/{name}/oas-spec':
+        get:
+            operationId: getOrganizationServiceSpec
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema: {}
+            description: "Retrieves the OpenAPI specification of a specific OAS service in JSON format. This allows clients to\nobtain the full specification details for a service, which can be used for various purposes such as\nclient generation, documentation, or analysis.\n\n> `Required Scope:` System.Manage or Subsystem.Manage"
+            summary: 'Retrieve a Service OpenAPI Specification in JSON format'
+            tags:
+                - Services
+            security:
+                -
+                    jwt:
+                        - System.Manage
+                        - Subsystem.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- OAS service name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/clients':
+        get:
+            operationId: listSubsystemClients
+            responses:
+                '200':
+                    description: 'Promise resolving to an array of Subsystem objects'
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/SubsystemEntry'
+                                type: array
+            description: "Retrieves the list of subsystems in a format suitable for catalog display.\nEach subsystem entry includes details such as its name, associated gateway information,\nand configuration settings.\n\n> `Required Scope:` System.Manage"
+            summary: 'Retrieve a list of subsystem clients'
+            tags:
+                - Subsystems
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/clients/{name}':
+        get:
+            operationId: getSubsystemClient
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SubsystemEntry'
+            description: "Retrieves the details of a specific subsystem in a format suitable for catalog display.\nThis includes enriched information such as associated runtime group details and gateway information.\n\n> `Required Scope:` System.Manage"
+            summary: 'Retrieve a subsystem in catalog format'
+            tags:
+                - Subsystems
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Subsystem name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/subsystems':
+        put:
+            operationId: upsertSubsystem
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+            description: "Creates or updates a subsystem configuration for the specified organization.\nThe subsystem defines settings for gateway instances including hosting details,\nendpoints, and network configuration.\n\n> `Required Scope:` System.Manage"
+            summary: 'Create or update a subsystem'
+            tags:
+                - Subsystems
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+            requestBody:
+                description: '- Subsystem configuration input'
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SubsystemInput'
+        get:
+            operationId: listSubsystems
+            responses:
+                '200':
+                    description: 'Promise resolving to an array of Subsystem objects'
+                    content:
+                        application/json:
+                            schema:
+                                items:
+                                    $ref: '#/components/schemas/Subsystem'
+                                type: array
+            description: "Retrieves a list of subsystems associated with an organization.\nEach subsystem entry includes details such as its name, associated gateway information,\nand configuration settings.\n\n> `Required Scope:` System.Manage"
+            summary: 'Retrieve a list of subsystems'
+            tags:
+                - Subsystems
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/subsystems/{name}':
+        delete:
+            operationId: deleteSubsystem
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchResult'
+            description: "Deletes a subsystem from the specified organization. The subsystem can only\nbe deleted when it has no active connection requests and no gateway\nconfiguration. Related OAS services are deleted with the subsystem, and\nits gateway, if registered, is torn down by the provisioner.\n\n> `Required Scope:` System.Manage"
+            summary: 'Delete a subsystem'
+            tags:
+                - Subsystems
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Subsystem name to delete'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+    '/organizations/{org}/subsystems/{name}/gateway':
+        put:
+            operationId: registerSubsystemGateway
+            responses:
+                '200':
+                    description: Ok
+                    content:
+                        application/json:
+                            schema:
+                                properties:
+                                    gatewayId: {type: string}
+                                required:
+                                    - gatewayId
+                                type: object
+            description: "Creates a gateway for the specified subsystem. This involves creating necessary configurations\nand infrastructure to enable the subsystem to be hosted on a runtime group.\n\nThe gateway is used to setup routing policies on the particular runtime group\nfor the subsystem (such as incoming connections from clients and outbound connections to services\n\n> `Required Scope:` System.Manage"
+            summary: 'Register a gateway for a subsystem'
+            tags:
+                - Subsystems
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Subsystem name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+            requestBody:
+                description: '- Object containing the runtime group name to host the subsystem gateway'
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            properties:
+                                runtimeGroupName:
+                                    type: string
+                            required:
+                                - runtimeGroupName
+                            type: object
+    '/organizations/{org}/subsystems/{name}/access':
+        get:
+            operationId: getSubsystemAccess
+            responses:
+                '200':
+                    description: 'Promise resolving to the subsystem''s RBAC role membership'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GroupMembership'
+            description: "Retrieves the subsystem-level RBAC role assignments (System Owner,\nTechnical Lead, Access Manager) for the specified subsystem.\n\n> `Required Scope:` System.Manage"
+            summary: 'Retrieve subsystem RBAC access'
+            tags:
+                - Subsystems
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Subsystem name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+        put:
+            operationId: putSubsystemAccess
+            responses:
+                '204':
+                    description: 'No content'
+            description: "Updates the subsystem-level RBAC role assignments (System Owner,\nTechnical Lead, Access Manager) for the specified subsystem. Replaces\nthe full membership for each role with what is provided.\n\n> `Required Scope:` System.Manage"
+            summary: 'Update subsystem RBAC access'
+            tags:
+                - Subsystems
+            security:
+                -
+                    jwt:
+                        - System.Manage
+            parameters:
+                -
+                    description: '- Organization identifier'
+                    in: path
+                    name: org
+                    required: true
+                    schema:
+                        type: string
+                -
+                    description: '- Subsystem name'
+                    in: path
+                    name: name
+                    required: true
+                    schema:
+                        type: string
+            requestBody:
+                description: '- Desired RBAC role membership for the subsystem'
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            properties:
+                                members:
+                                    items: {$ref: '#/components/schemas/GroupMember'}
+                                    type: array
+                            required:
+                                - members
+                            type: object
+servers:
+    -
+        url: /ds/api/sdx/v1
+tags:
+    -
+        name: Catalog
+        description: 'Discover all the great services available on BC''s Secure Data Exchange'
+    -
+        name: Connections
+        description: 'Manage your organization''s access to services on SDX'
+    -
+        name: Gateways
+        description: 'Manage your routing policies on SDX'
+    -
+        name: 'Runtime Groups'
+        description: 'Manage SDX Edge Servers'
+    -
+        name: Services
+        description: 'Organization system services'
+    -
+        name: Subsystems
+        description: 'Organization subsystems'
