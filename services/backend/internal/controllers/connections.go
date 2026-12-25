@@ -41,12 +41,15 @@ func (s Server) connections(w http.ResponseWriter, r *http.Request) {
 		}
 		// Partner onboarding uses a signed client-credentials token. Restrict
 		// this exception to R1 submissions after the organization UMA check.
-		verifier := *s.Auth
+		var user data.Identity
 		if in.PolicyVersion == "SDX.R1.00" && !strings.HasSuffix(r.Pattern, "/approval") {
+			verifier := *s.Auth
 			verifier.Client = os.Getenv("SDX_PROVISIONER_CLIENT_ID")
+			user, err = verifier.Verify(ctx, token)
+		} else {
+			user, err = s.apiUser(r)
 		}
-		user, e := verifier.Verify(ctx, token)
-		if e != nil {
+		if err != nil {
 			gatewayError(w, business.Forbidden)
 			return
 		}

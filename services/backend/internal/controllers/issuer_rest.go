@@ -148,7 +148,7 @@ func (s Server) issuerAPI(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if uid == "" && s.Auth != nil {
-			if user, e := s.Auth.Verify(ctx, token); e == nil {
+			if user, e := s.apiUser(r); e == nil {
 				uid, _ = s.Directory.IssuerOwner(ctx, user.Username)
 			}
 		}

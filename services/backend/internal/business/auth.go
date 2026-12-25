@@ -26,9 +26,9 @@ func (a *Auth) Verify(ctx context.Context, raw string) (data.Identity, error) {
 	return a.verify(ctx, raw, a.Client)
 }
 
-// VerifyGatewayBearer also accepts the configured device-login client.
+// VerifyAPIBearer also accepts the configured device-login client.
 // Browser sessions and proxy-forwarded tokens remain portal-only.
-func (a *Auth) VerifyGatewayBearer(ctx context.Context, raw string) (data.Identity, error) {
+func (a *Auth) VerifyAPIBearer(ctx context.Context, raw string) (data.Identity, error) {
 	return a.verify(ctx, raw, a.Client, a.CLIClient)
 }
 

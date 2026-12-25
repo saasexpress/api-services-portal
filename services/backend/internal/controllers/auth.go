@@ -40,6 +40,18 @@ func cookie(value string, age int) *http.Cookie {
 	return &http.Cookie{Name: "keystone.sid", Value: value, Path: "/", HttpOnly: true, Secure: strings.HasPrefix(os.Getenv("EXTERNAL_URL"), "https://"), SameSite: http.SameSiteLaxMode, MaxAge: age}
 }
 
+// Only an explicit bearer header can identify a CLI user. Forwarded
+// access tokens must belong to the portal, just like browser sessions.
+func (s Server) apiUser(r *http.Request) (data.Identity, error) {
+	if s.Auth == nil {
+		return data.Identity{}, errors.New("authentication unavailable")
+	}
+	if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+		return s.Auth.VerifyAPIBearer(r.Context(), subjectToken(r))
+	}
+	return s.Auth.Verify(r.Context(), subjectToken(r))
+}
+
 func (s Server) user(r *http.Request) (data.Identity, bool) {
 	u, key := s.session(r)
 	return u, key != ""

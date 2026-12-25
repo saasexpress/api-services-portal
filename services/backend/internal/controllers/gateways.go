@@ -49,11 +49,7 @@ func (s Server) gateway(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	token := subjectToken(r)
-	verify := s.Auth.Verify
-	if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
-		verify = s.Auth.VerifyGatewayBearer
-	}
-	user, err := verify(r.Context(), token)
+	user, err := s.apiUser(r)
 	if err != nil {
 		write(w, 401, map[string]string{"code": "invalid_token"})
 		return

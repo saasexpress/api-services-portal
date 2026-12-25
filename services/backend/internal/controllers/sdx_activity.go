@@ -37,7 +37,7 @@ func (s Server) sdxActivity(w http.ResponseWriter, r *http.Request) {
 			gatewayError(w, business.Forbidden)
 			return
 		}
-		user, err := s.Auth.Verify(ctx, subjectToken(r))
+		user, err := s.apiUser(r)
 		if err != nil || strings.TrimSpace(user.Email) == "" {
 			gatewayError(w, business.Forbidden)
 			return
@@ -72,7 +72,7 @@ func (s Server) orgKeys(w http.ResponseWriter, r *http.Request) {
 		gatewayError(w, business.Forbidden)
 		return
 	}
-	u, err := s.Auth.Verify(ctx, token)
+	u, err := s.apiUser(r)
 	if err != nil {
 		gatewayError(w, business.Forbidden)
 		return

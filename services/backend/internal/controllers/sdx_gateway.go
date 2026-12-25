@@ -31,7 +31,7 @@ func (s Server) edge(w http.ResponseWriter, r *http.Request) {
 			gatewayError(w, business.Forbidden)
 			return
 		}
-		user, e := s.Auth.Verify(ctx, token)
+		user, e := s.apiUser(r)
 		if e != nil {
 			gatewayError(w, business.Forbidden)
 			return

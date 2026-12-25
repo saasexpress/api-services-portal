@@ -57,6 +57,7 @@ spec:
             - {name: NEXT_PUBLIC_DEVELOPER_IDS, value: {{ join "," .Values.backend.developerIds | quote }}}
             - {name: OIDC_ISSUER, value: {{ $issuer | quote }}}
             - {name: OIDC_CLIENT_ID, value: {{ .Values.keycloak.clientId | quote }}}
+            - {name: GWA_CLI_CLIENT_ID, value: {{ .Values.keycloak.cliClientId | quote }}}
             - {name: JWKS_URL, value: "{{ $issuer }}/protocol/openid-connect/certs"}
             - {name: AUTHZ_ISSUER, value: "http://{{ .Release.Name }}-cedar:8080/realms/{{ .Values.keycloak.realm }}"}
             - {name: GWA_RES_SVR_CLIENT_ID, value: {{ .Values.cedar.clientId | quote }}}

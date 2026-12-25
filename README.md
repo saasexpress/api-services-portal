@@ -88,6 +88,11 @@ gwa login
 gwa gateway create --gateway-id gw-12345
 ```
 
+The backend accepts device login tokens from `GWA_CLI_CLIENT_ID` (set to
+`gwa-cli` in Compose). For SDX personal activity, existing local realms need
+the `email` client scope assigned as **Default** to `gwa-cli`. Run `gwa login`
+again after changing scopes. New realm imports include it.
+
 ### Keycloak configuration
 
 Keycloak is initialized with `master` realm. The realm configuration is saved in `local/keycloak/master-realm.json`. It also creates a realm user `local` with admin privileges.

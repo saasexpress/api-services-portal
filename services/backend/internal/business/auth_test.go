@@ -53,10 +53,10 @@ func TestKeycloakVerification(t *testing.T) {
 		}
 		signed := raw + "." + enc(sig)
 		u, err := gateway.Verify(context.Background(), signed)
-		if _, e := gateway.VerifyGatewayBearer(context.Background(), signed); (e == nil) != tc.gatewayOK {
+		if _, e := gateway.VerifyAPIBearer(context.Background(), signed); (e == nil) != tc.gatewayOK {
 			t.Errorf("gateway claims %+v got %v", tc, e)
 		}
-		if _, e := a.VerifyGatewayBearer(context.Background(), signed); (e == nil) != tc.ok {
+		if _, e := a.VerifyAPIBearer(context.Background(), signed); (e == nil) != tc.ok {
 			t.Errorf("unconfigured gateway claims %+v got %v", tc, e)
 		}
 		if (err == nil) != tc.ok {

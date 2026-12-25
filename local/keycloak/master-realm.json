@@ -2816,7 +2816,8 @@
         }
       ],
       "defaultClientScopes": [
-        "profile"
+        "profile",
+        "email"
       ],
       "optionalClientScopes": []
     },

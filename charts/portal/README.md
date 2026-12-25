@@ -72,6 +72,7 @@ keycloak:
   issuer: https://login.example.org/realms/portal
   realm: portal
   clientId: aps-portal
+  cliClientId: gwa-cli # Set to "" to disable CLI user tokens.
 cedar:
   clientId: gwa-api
   clientUUID: replace-with-resource-server-id

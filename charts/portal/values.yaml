@@ -39,6 +39,7 @@ keycloak:
   image: quay.io/keycloak/keycloak:26.5.3
   realm: master
   clientId: aps-portal
+  cliClientId: gwa-cli
   # Set to the externally reachable issuer when disabling bundled Keycloak.
   issuer: ""
   hostname: ""
