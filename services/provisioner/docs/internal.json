@@ -1,0 +1,2469 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SDX Provisioner API",
+    "version": "1.0.0",
+    "summary": "Internal Portal API for resource provisioning and gateway operations.",
+    "description": "Internal provisioner operations used by the Portal to manage resources, patterns, gateways and runtime groups.",
+    "license": {
+      "name": "MIT"
+    },
+    "contact": {
+      "name": "BC Gov APS"
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "jwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Bearer token issued by the SDX OAuth service client credentials flow"
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "The request was malformed or failed schema validation.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Authentication is required and was missing or invalid.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The caller is authenticated but not allowed to perform this operation.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The requested resource does not exist.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "The request conflicts with the current state of the resource.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "UnprocessableEntity": {
+        "description": "The request body parsed successfully but failed business validation.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected server-side failure.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "BadGateway": {
+        "description": "An upstream dependency returned an unexpected response.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "The service is temporarily unable to handle the request.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "SubsystemEnvironment": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "organization",
+          "environment",
+          "description",
+          "services"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "examples": [
+              "claims"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "examples": [
+              "Claims"
+            ]
+          },
+          "organization": {
+            "type": "string",
+            "examples": [
+              "ministry-of-health"
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "examples": [
+              "dev"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "examples": [
+              "Authoritative source for benefit claim records."
+            ]
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "summary",
+                "scopes",
+                "title",
+                "name",
+                "version"
+              ],
+              "properties": {
+                "summary": {
+                  "type": "string",
+                  "examples": [
+                    "Read-only access to claim data."
+                  ]
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "label",
+                      "description"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "examples": [
+                          "Claims.Read"
+                        ]
+                      },
+                      "description": {
+                        "type": "string",
+                        "examples": [
+                          "Read claim records"
+                        ]
+                      }
+                    }
+                  },
+                  "examples": [
+                    [
+                      {
+                        "label": "Claims.Read",
+                        "description": "Read claim records"
+                      }
+                    ]
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "examples": [
+                    "Claims Service"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "examples": [
+                    "claims-svc"
+                  ]
+                },
+                "version": {
+                  "type": "string",
+                  "examples": [
+                    "1.0.0"
+                  ]
+                }
+              },
+              "examples": [
+                {
+                  "summary": "Read-only access to claim data.",
+                  "scopes": [
+                    {
+                      "label": "Claims.Read",
+                      "description": "Read claim records"
+                    }
+                  ],
+                  "title": "Claims Service",
+                  "name": "claims-svc",
+                  "version": "1.0.0"
+                }
+              ]
+            }
+          }
+        },
+        "examples": [
+          {
+            "id": "claims",
+            "name": "Claims",
+            "organization": "ministry-of-health",
+            "environment": "dev",
+            "description": "Authoritative source for benefit claim records.",
+            "services": [
+              {
+                "summary": "Read-only access to claim data.",
+                "scopes": [
+                  {
+                    "label": "Claims.Read",
+                    "description": "Read claim records"
+                  }
+                ],
+                "title": "Claims Service",
+                "name": "claims-svc",
+                "version": "1.0.0"
+              }
+            ]
+          }
+        ],
+        "description": "A subsystem deployed to a specific environment, together with the services it exposes."
+      },
+      "IntegrationStatus": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "registered"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "unregistered"
+                ]
+              }
+            ],
+            "examples": [
+              "registered"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "examples": [
+              "claims"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "examples": [
+              "Claims"
+            ]
+          },
+          "organization": {
+            "type": "string",
+            "examples": [
+              "ministry-of-health"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "examples": [
+              "Authoritative source for benefit claim records."
+            ]
+          }
+        },
+        "examples": [
+          {
+            "status": "registered",
+            "id": "claims",
+            "name": "Claims",
+            "organization": "ministry-of-health",
+            "description": "Authoritative source for benefit claim records."
+          }
+        ]
+      },
+      "ResourceServerAccess": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "environment",
+          "id",
+          "services"
+        ],
+        "properties": {
+          "environment": {
+            "type": "string",
+            "examples": [
+              "dev"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "examples": [
+              "claims"
+            ]
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "scopes",
+                "name",
+                "version"
+              ],
+              "properties": {
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "examples": [
+                    [
+                      "Claims.Read"
+                    ]
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "examples": [
+                    "claims-svc"
+                  ]
+                },
+                "version": {
+                  "type": "string",
+                  "examples": [
+                    "1.0.0"
+                  ]
+                }
+              },
+              "examples": [
+                {
+                  "scopes": [
+                    "Claims.Read"
+                  ],
+                  "name": "claims-svc",
+                  "version": "1.0.0"
+                }
+              ]
+            }
+          }
+        },
+        "examples": [
+          {
+            "environment": "dev",
+            "id": "MIN.CITZ.SYS-1",
+            "services": [
+              {
+                "scopes": [
+                  "Claims.Read"
+                ],
+                "name": "MIN.CITZ.MY-API.v1",
+                "version": "1.0.0"
+              }
+            ]
+          }
+        ],
+        "description": "Approved scopes on services of a single resource server within an integration."
+      },
+      "IntegrationAccessRequest": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "integrationId",
+          "submissionId",
+          "clientId",
+          "resourceServers"
+        ],
+        "properties": {
+          "integrationId": {
+            "type": "string",
+            "examples": [
+              "9f3c2f3a-int-4c79-8e34"
+            ]
+          },
+          "submissionId": {
+            "type": "string",
+            "examples": [
+              "9f3c2f3a-1c1e-4c79-8e34-9f6f2b6b9d8a"
+            ]
+          },
+          "clientId": {
+            "type": "string",
+            "examples": [
+              "client-a-111"
+            ]
+          },
+          "resourceServers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceServerAccess"
+            }
+          }
+        },
+        "examples": [
+          {
+            "integrationId": "9f3c2f3a-int-4c79-8e34",
+            "submissionId": "9f3c2f3a-1c1e-4c79-8e34-9f6f2b6b9d8a",
+            "clientId": "client-a-111",
+            "resourceServers": [
+              {
+                "environment": "dev",
+                "id": "1234",
+                "services": [
+                  {
+                    "scopes": [
+                      "Claims.Read"
+                    ],
+                    "name": "claims-svc",
+                    "version": "1.0.0"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "description": "Services matching an integration access query, or the complete approved set for an approval callback."
+      },
+      "NewIntegrationAccessRequest": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requester",
+          "clientId",
+          "policyVersion",
+          "privacyZone",
+          "resourceServers"
+        ],
+        "properties": {
+          "requester": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "displayName",
+              "email"
+            ],
+            "properties": {
+              "displayName": {
+                "type": "string",
+                "examples": [
+                  "Jane Doe"
+                ]
+              },
+              "email": {
+                "type": "string",
+                "examples": [
+                  "user@example.gov.bc.ca"
+                ]
+              }
+            },
+            "examples": [
+              {
+                "displayName": "Jane Doe",
+                "email": "user@example.gov.bc.ca"
+              }
+            ]
+          },
+          "clientId": {
+            "type": "string",
+            "examples": [
+              "partner-app"
+            ]
+          },
+          "policyVersion": {
+            "type": "string",
+            "examples": [
+              "SDX.R1.00"
+            ]
+          },
+          "privacyZone": {
+            "type": "string",
+            "examples": [
+              "public"
+            ]
+          },
+          "resourceServers": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "id",
+                "environment",
+                "services"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "examples": [
+                    "MIN.CITZ.MY-SVC"
+                  ]
+                },
+                "environment": {
+                  "type": "string",
+                  "examples": [
+                    "dev"
+                  ]
+                },
+                "services": {
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "scopes",
+                      "name"
+                    ],
+                    "properties": {
+                      "scopes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "examples": [
+                          [
+                            "Claims.Read"
+                          ]
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "examples": [
+                          "claims-svc"
+                        ]
+                      },
+                      "version": {
+                        "minLength": 1,
+                        "type": "string",
+                        "examples": [
+                          "1.0.0"
+                        ]
+                      }
+                    },
+                    "examples": [
+                      {
+                        "scopes": [
+                          "Claims.Read"
+                        ],
+                        "name": "claims-svc",
+                        "version": "1.0.0"
+                      }
+                    ]
+                  }
+                }
+              },
+              "examples": [
+                {
+                  "id": "MIN.CITZ.MY-SVC",
+                  "environment": "dev",
+                  "services": [
+                    {
+                      "scopes": [
+                        "Claims.Read"
+                      ],
+                      "name": "claims-svc",
+                      "version": "1.0.0"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "examples": [
+          {
+            "requester": {
+              "displayName": "Jane Doe",
+              "email": "user@example.gov.bc.ca"
+            },
+            "clientId": "partner-app",
+            "policyVersion": "SDX.R1.00",
+            "privacyZone": "public",
+            "resourceServers": [
+              {
+                "services": [
+                  {
+                    "scopes": [
+                      "Claims.Read"
+                    ],
+                    "name": "claims-svc",
+                    "version": "1.0.0"
+                  }
+                ],
+                "environment": "dev",
+                "id": "MIN.CITZ.MY-SVC"
+              }
+            ]
+          }
+        ],
+        "description": "Partner-submitted request describing the desired allowed-services for an integration."
+      },
+      "NewIntegrationAccessRequestResponse": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "submissionId",
+          "results"
+        ],
+        "properties": {
+          "submissionId": {
+            "type": "string",
+            "examples": [
+              "9f3c2f3a-1c1e-4c79-8e34-9f6f2b6b9d8a"
+            ]
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "examples": [
+              {
+                "claims": "queued"
+              }
+            ]
+          }
+        },
+        "examples": [
+          {
+            "submissionId": "9f3c2f3a-1c1e-4c79-8e34-9f6f2b6b9d8a",
+            "results": {
+              "claims": "queued"
+            }
+          }
+        ],
+        "description": "Acknowledgement of a submitted integration access request, with per-resource queue results."
+      },
+      "Resource": {
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "kind",
+          "name"
+        ],
+        "properties": {
+          "kind": {
+            "description": "Discriminates which provider applies the resource.",
+            "type": "string",
+            "examples": [
+              "Product"
+            ]
+          },
+          "name": {
+            "description": "Required for all resources except those with provider-unique handling.",
+            "type": "string",
+            "examples": [
+              "claims-product"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "kind": "Product",
+            "name": "claims-product"
+          }
+        ],
+        "description": "A single resource in a submitted set; the `kind` selects the provider that applies it."
+      },
+      "ApplyResourcesRequest": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "gatewayId",
+          "resources"
+        ],
+        "properties": {
+          "gatewayId": {
+            "description": "The ID of the gateway to apply the resources to.",
+            "type": "string",
+            "examples": [
+              "gateway-123"
+            ]
+          },
+          "resources": {
+            "description": "The set of resources to apply.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            }
+          }
+        },
+        "examples": [
+          {
+            "resources": [
+              {
+                "kind": "Product",
+                "name": "claims-product"
+              }
+            ]
+          }
+        ],
+        "description": "A set of resources to dispatch to their owning providers."
+      },
+      "ApplyResourcesResponse": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "applied",
+          "failed",
+          "skipped",
+          "results"
+        ],
+        "properties": {
+          "applied": {
+            "description": "Number of resources successfully applied.",
+            "type": "integer",
+            "examples": [
+              2
+            ]
+          },
+          "failed": {
+            "description": "Number of resources that failed to apply.",
+            "type": "integer",
+            "examples": [
+              0
+            ]
+          },
+          "skipped": {
+            "description": "Number of resources that were skipped.",
+            "type": "integer",
+            "examples": [
+              0
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "additionalProperties": true,
+              "type": "object",
+              "required": [
+                "provider",
+                "status"
+              ],
+              "properties": {
+                "provider": {
+                  "description": "Upstream provider the resource was dispatched to.",
+                  "type": "string",
+                  "examples": [
+                    "aps"
+                  ]
+                },
+                "message": {
+                  "description": "Detail for a failed or skipped resource.",
+                  "type": "string",
+                  "examples": [
+                    "unknown kind \"Widget\""
+                  ]
+                },
+                "status": {
+                  "description": "Outcome of the apply attempt for this resource.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "applied"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "failed"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "skipped"
+                      ]
+                    }
+                  ],
+                  "examples": [
+                    "applied"
+                  ]
+                },
+                "details": {}
+              }
+            }
+          },
+          "preview": {
+            "type": "array",
+            "items": {}
+          },
+          "changes": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "operation",
+              "added",
+              "removed",
+              "retained"
+            ],
+            "properties": {
+              "operation": {
+                "description": "Pattern operation applied (add, rotate, replace, delete, or publish).",
+                "type": "string",
+                "examples": [
+                  "rotate"
+                ]
+              },
+              "added": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kid",
+                    "name"
+                  ],
+                  "properties": {
+                    "kid": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "removed": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kid",
+                    "name"
+                  ],
+                  "properties": {
+                    "kid": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "retained": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kid",
+                    "name"
+                  ],
+                  "properties": {
+                    "kid": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "examples": [
+          {
+            "applied": 1,
+            "failed": 0,
+            "skipped": 0,
+            "results": [
+              {
+                "kind": "Product",
+                "name": "claims-product",
+                "provider": "aps",
+                "status": "applied"
+              }
+            ]
+          }
+        ],
+        "description": "Per-resource outcome of dispatching a submitted resource set to its providers."
+      },
+      "ConnectionChangeRequest": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "clientId",
+          "serviceId"
+        ],
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "examples": [
+              "LAB.MIN.FOOD.MY-UI"
+            ]
+          },
+          "serviceId": {
+            "type": "string",
+            "examples": [
+              "LAB.MIN.FOOD.CASE-MANAGEMENT.v1"
+            ]
+          },
+          "isApproved": {
+            "type": "boolean",
+            "examples": [
+              false
+            ]
+          },
+          "isActive": {
+            "type": "boolean",
+            "examples": [
+              false
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "examples": [
+              "dev"
+            ]
+          },
+          "policyVersion": {
+            "type": "string",
+            "examples": [
+              "SDX.R0.00"
+            ]
+          },
+          "requesterDetails": {},
+          "clientResources": {},
+          "serviceResources": {},
+          "operationId": {
+            "format": "uuid",
+            "description": "Correlates every status callback with the lifecycle operation that started it.",
+            "type": "string"
+          },
+          "lifecycleAction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "activate"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "deactivate"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "retry"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "revoke"
+                ]
+              }
+            ]
+          }
+        },
+        "examples": [
+          {
+            "clientId": "MIN.FOOD.MY-UI",
+            "serviceId": "LAB.MIN.FOOD.CASE-MANAGEMENT.v1",
+            "isApproved": false,
+            "environment": "dev"
+          }
+        ],
+        "description": "Connection change to apply to SDX; mirrors the SDX Member create-connection input."
+      },
+      "ConnectionChangeResponse": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "applied",
+          "failed",
+          "skipped",
+          "results"
+        ],
+        "properties": {
+          "applied": {
+            "description": "Number of resources successfully applied.",
+            "type": "integer",
+            "examples": [
+              2
+            ]
+          },
+          "failed": {
+            "description": "Number of resources that failed to apply.",
+            "type": "integer",
+            "examples": [
+              0
+            ]
+          },
+          "skipped": {
+            "description": "Number of resources that were skipped.",
+            "type": "integer",
+            "examples": [
+              0
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "additionalProperties": true,
+              "type": "object",
+              "required": [
+                "provider",
+                "status"
+              ],
+              "properties": {
+                "provider": {
+                  "description": "Upstream provider the resource was dispatched to.",
+                  "type": "string",
+                  "examples": [
+                    "aps"
+                  ]
+                },
+                "message": {
+                  "description": "Detail for a failed or skipped resource.",
+                  "type": "string",
+                  "examples": [
+                    "unknown kind \"Widget\""
+                  ]
+                },
+                "status": {
+                  "description": "Outcome of the apply attempt for this resource.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "applied"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "failed"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "skipped"
+                      ]
+                    }
+                  ],
+                  "examples": [
+                    "applied"
+                  ]
+                },
+                "details": {}
+              }
+            }
+          },
+          "preview": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "examples": [
+          {
+            "applied": 1,
+            "failed": 0,
+            "results": [
+              {
+                "kind": "Product",
+                "name": "claims-product",
+                "provider": "aps",
+                "status": "applied"
+              }
+            ]
+          }
+        ],
+        "description": "Outcome of applying a connection change to SDX."
+      },
+      "ConnectionValidationResponse": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valid"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "examples": [
+          {
+            "valid": true
+          }
+        ],
+        "description": "Confirmation that a proposed connection configuration satisfies its SDX policy."
+      },
+      "ConnectionDefaultsResponse": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "clientResources",
+          "serviceResources"
+        ],
+        "properties": {
+          "clientResources": {},
+          "serviceResources": {}
+        },
+        "examples": [
+          {
+            "clientResources": {
+              "gatewayPatterns": {}
+            },
+            "serviceResources": {
+              "gatewayPatterns": {}
+            }
+          }
+        ]
+      },
+      "ApplyPatternRequest": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parameters"
+        ],
+        "properties": {
+          "parameters": {
+            "description": "Parameters required by the pattern.",
+            "default": {},
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "examples": [
+          {
+            "parameters": {
+              "clientId": "MIN.FOOD.MY-UI",
+              "serviceSd": "LAB.MIN.FOOD.CASE-MANAGEMENT.v1",
+              "upstreamUrl": "httpbun.com"
+            }
+          }
+        ],
+        "description": "Parameters for evaluating a gateway pattern whose resources are then dispatched."
+      },
+      "GatewayResource": {
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "tag",
+          "entity_id",
+          "entity_name"
+        ],
+        "properties": {
+          "tag": {
+            "description": "The namespace tag applied to the entity.",
+            "type": "string",
+            "examples": [
+              "ns.platform"
+            ]
+          },
+          "entity_id": {
+            "description": "The gateway entity's unique identifier.",
+            "type": "string",
+            "examples": [
+              "7e6b4c2a-1c1e-4c79-8e34-9f6f2b6b9d8a"
+            ]
+          },
+          "entity_name": {
+            "description": "The gateway entity's name.",
+            "type": "string",
+            "examples": [
+              "routes"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "tag": "ns.platform",
+            "entity_id": "7e6b4c2a-1c1e-4c79-8e34-9f6f2b6b9d8a",
+            "entity_name": "routes"
+          }
+        ]
+      },
+      "GatewayKeysResponse": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key_sets",
+          "keys"
+        ],
+        "properties": {
+          "key_sets": {
+            "description": "Kong key sets for the gateway (public fields only).",
+            "type": "array",
+            "items": {}
+          },
+          "keys": {
+            "description": "Kong keys for the gateway (public fields only).",
+            "type": "array",
+            "items": {}
+          }
+        },
+        "examples": [
+          {
+            "key_sets": [
+              {
+                "name": "sdx.edge.myrg.dev"
+              }
+            ],
+            "keys": [
+              {
+                "name": "sdx.keys.myrg.dev.edge:0",
+                "kid": "urn:ca:bc:sdx:edge:myrg:dev:0"
+              }
+            ]
+          }
+        ]
+      },
+      "DeleteGatewayResponse": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "gatewayId",
+          "result"
+        ],
+        "properties": {
+          "gatewayId": {
+            "description": "Identifier of the deleted gateway.",
+            "type": "string"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "deleted"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "gatewayId": "sdx-gw-abc12",
+            "result": "deleted"
+          }
+        ]
+      },
+      "CsrRequest": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "requester_name": {
+            "description": "Display name of the person requesting the key.",
+            "type": "string",
+            "examples": [
+              "Jane Doe"
+            ]
+          },
+          "requester_email": {
+            "description": "Email of the person requesting the key.",
+            "type": "string",
+            "examples": [
+              "jane.doe@gov.bc.ca"
+            ]
+          }
+        },
+        "examples": [
+          {
+            "requester_name": "Jane Doe",
+            "requester_email": "jane.doe@gov.bc.ca"
+          }
+        ]
+      },
+      "CsrResponse": {
+        "additionalProperties": true,
+        "description": "Key pair and CSR material produced by the edge server.",
+        "type": "object",
+        "properties": {}
+      },
+      "CertTokenResponse": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "description": "One-time-use certificate-signing token issued by the CA.",
+            "type": "string"
+          }
+        }
+      },
+      "Problem": {
+        "additionalProperties": true,
+        "description": "RFC 7807 problem-detail object. Returned with `Content-Type: application/problem+json` for all error responses.",
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "format": "uri",
+            "description": "A URI reference that identifies the problem type. Should resolve to a human-readable explanation.",
+            "type": "string",
+            "examples": [
+              "https://errors.sdx.gov.bc.ca/subsystem-not-found"
+            ]
+          },
+          "title": {
+            "description": "Short, human-readable summary of the problem type. SHOULD NOT change between occurrences.",
+            "type": "string",
+            "examples": [
+              "Subsystem not found"
+            ]
+          },
+          "status": {
+            "description": "HTTP status code originally generated by the origin server for this occurrence.",
+            "type": "integer",
+            "examples": [
+              404
+            ]
+          },
+          "detail": {
+            "description": "Human-readable explanation specific to this occurrence of the problem.",
+            "type": "string",
+            "examples": [
+              "No subsystem with id \"claims-xyz\""
+            ]
+          },
+          "instance": {
+            "description": "URI reference identifying the specific occurrence of the problem.",
+            "type": "string",
+            "examples": [
+              "/v1/subsystems/claims-xyz"
+            ]
+          },
+          "code": {
+            "description": "Stable machine-readable identifier for this error class (in addition to `type`).",
+            "type": "string",
+            "examples": [
+              "SUBSYSTEM_NOT_FOUND"
+            ]
+          },
+          "requestId": {
+            "description": "Server-generated identifier for the request that produced this problem; useful for log correlation.",
+            "type": "string",
+            "examples": [
+              "req-7f3a"
+            ]
+          },
+          "errors": {
+            "description": "Structured per-field validation errors. Present on 400 responses produced by schema validation.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "message"
+              ],
+              "properties": {
+                "path": {
+                  "description": "JSON pointer or path of the offending value.",
+                  "type": "string",
+                  "examples": [
+                    "/resourceServers/0/services/0/scopes"
+                  ]
+                },
+                "message": {
+                  "description": "Human-readable validation failure description.",
+                  "type": "string",
+                  "examples": [
+                    "must be a non-empty array"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "examples": [
+          {
+            "type": "https://errors.sdx.gov.bc.ca/subsystem-not-found",
+            "title": "Subsystem not found",
+            "status": 404,
+            "detail": "No subsystem with id \"claims-xyz\"",
+            "instance": "/v1/subsystems/claims-xyz",
+            "code": "SUBSYSTEM_NOT_FOUND",
+            "requestId": "req-7f3a"
+          }
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/integrations/{integrationId}/onboarding/complete": {
+      "post": {
+        "operationId": "completeIntegrationOnboarding",
+        "summary": "Complete held onboarding",
+        "tags": [
+          "Onboarding"
+        ],
+        "description": "Internal operator call. Replays a held Common SSO access request after the integration is linked to a subsystem, then marks the onboarding task processed. Returns the stored submission when onboarding was already completed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "claims"
+              ]
+            },
+            "example": "claims",
+            "in": "path",
+            "name": "integrationId",
+            "required": true,
+            "description": "Identifier of the integration whose held access request should be submitted."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewIntegrationAccessRequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      },
+      "summary": "Submit a held onboarding request",
+      "description": "Replays a held Common SSO access request after the integration is linked to a subsystem."
+    },
+    "/connections/validate": {
+      "post": {
+        "operationId": "validateConnection",
+        "summary": "Validate connection request",
+        "tags": [
+          "Resource Provisioning"
+        ],
+        "description": "Evaluate a proposed connection configuration against its SDX policy without persisting or provisioning it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionChangeRequest"
+              }
+            }
+          }
+        },
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionValidationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      }
+    },
+    "/connection-defaults": {
+      "get": {
+        "operationId": "getConnectionDefaults",
+        "summary": "Get default connection resources",
+        "tags": [
+          "Resource Provisioning"
+        ],
+        "description": "Returns the baseline clientResources and serviceResources a new connection request for the given client, service, and policy version should be built from.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "LAB.MIN.FOOD.MY-UI"
+              ]
+            },
+            "example": "LAB.MIN.FOOD.MY-UI",
+            "in": "query",
+            "name": "clientId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "LAB.MIN.FOOD.CASE-MANAGEMENT.v1"
+              ]
+            },
+            "example": "LAB.MIN.FOOD.CASE-MANAGEMENT.v1",
+            "in": "query",
+            "name": "serviceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "SDX.R1.00"
+              ]
+            },
+            "example": "SDX.R1.00",
+            "in": "query",
+            "name": "policyVersion",
+            "required": true
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionDefaultsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      }
+    },
+    "/connections/{id}": {
+      "post": {
+        "operationId": "connectionChange",
+        "summary": "Evaluate connection request",
+        "tags": [
+          "Resource Provisioning"
+        ],
+        "description": "Evaluate the SDX patterns relevant to the connection request and dispatch them to the providers that own each kind. Returns the per-provider apply outcomes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionChangeRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "preview"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "diff"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "apply"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "delete"
+                  ]
+                }
+              ]
+            },
+            "in": "query",
+            "name": "action",
+            "required": true,
+            "description": "The action to perform on the generated resources (preview, diff, apply)."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "10"
+              ]
+            },
+            "example": "10",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Connection request identifier to evaluate."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionChangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      }
+    },
+    "/patterns/{name}": {
+      "post": {
+        "operationId": "applyPattern",
+        "summary": "Evaluate gateway pattern",
+        "tags": [
+          "Resource Provisioning"
+        ],
+        "description": "Evaluates the named SDX pattern against the supplied parameters, then dispatches the resources it produces to the providers that own each kind. Returns the per-provider apply outcomes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyPatternRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "description": "Evaluate the pattern without applying resources.",
+                  "type": "string",
+                  "enum": [
+                    "preview"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "apply"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "diff"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "delete"
+                  ]
+                }
+              ]
+            },
+            "in": "query",
+            "name": "action",
+            "required": true,
+            "description": "The action to perform on the generated resources (preview, apply, diff, delete)."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "sdx-p2p-consumer.r1"
+              ]
+            },
+            "example": "sdx-p2p-consumer.r1",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "description": "Pattern identifier to evaluate."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyResourcesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      }
+    },
+    "/gateways/{gateway}/resources": {
+      "get": {
+        "operationId": "getGatewayResources",
+        "summary": "List gateway resources",
+        "tags": [
+          "Gateways"
+        ],
+        "description": "Returns the tagged gateway entities (services, routes, plugins, etc.) belonging to the gateway.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "dev"
+              ]
+            },
+            "example": "dev",
+            "in": "query",
+            "name": "environment",
+            "required": false,
+            "description": "Target environment (for example `dev`, `test`, or `prod`) whose GWA endpoint the request is routed to."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "ns.platform"
+              ]
+            },
+            "example": "ns.platform",
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "description": "Optional tag to filter the returned gateway entities by."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "platform"
+              ]
+            },
+            "example": "platform",
+            "in": "path",
+            "name": "gateway",
+            "required": true,
+            "description": "Identifier of the gateway (namespace) the request is scoped to."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Tagged gateway entities belonging to the gateway.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Tagged gateway entities belonging to the gateway.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GatewayResource"
+                  },
+                  "examples": [
+                    [
+                      {
+                        "tag": "ns.platform",
+                        "entity_id": "7e6b4c2a-1c1e-4c79-8e34-9f6f2b6b9d8a",
+                        "entity_name": "routes"
+                      }
+                    ]
+                  ]
+                },
+                "example": [
+                  {
+                    "tag": "ns.platform",
+                    "entity_id": "7e6b4c2a-1c1e-4c79-8e34-9f6f2b6b9d8a",
+                    "entity_name": "routes"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      },
+      "summary": "Gateway resource catalogue",
+      "description": "Lists the tagged gateway entities belonging to the gateway (namespace)."
+    },
+    "/gateways/{gateway}": {
+      "delete": {
+        "operationId": "deleteGateway",
+        "summary": "Delete gateway",
+        "tags": [
+          "Gateways"
+        ],
+        "description": "Tears down an SDX gateway: removes its Portal record and UMA resource and marks its namespace group decommissioned. Refused with 409 while the gateway still has configuration in any environment.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "sdx-gw-abc12"
+              ]
+            },
+            "example": "sdx-gw-abc12",
+            "in": "path",
+            "name": "gateway",
+            "required": true,
+            "description": "Identifier of the gateway (namespace) the request is scoped to."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteGatewayResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      }
+    },
+    "/gateways/{gateway}/keys": {
+      "get": {
+        "operationId": "getGatewayKeys",
+        "summary": "List gateway keys",
+        "tags": [
+          "Gateways"
+        ],
+        "description": "Returns Kong keys and key sets for the gateway. Private key material is never returned.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "dev"
+              ]
+            },
+            "example": "dev",
+            "in": "query",
+            "name": "environment",
+            "required": true,
+            "description": "Target environment (for example `dev`, `test`, or `prod`) whose GWA endpoint the request is routed to."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "ns.platform.key-rg-dev"
+              ]
+            },
+            "example": "ns.platform.key-rg-dev",
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "description": "Optional qualifier tag (must start with ns.{gateway})."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "sdx.edge.myrg.dev"
+              ]
+            },
+            "example": "sdx.edge.myrg.dev",
+            "in": "query",
+            "name": "keySet",
+            "required": false,
+            "description": "Optional Kong key-set name filter."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "platform"
+              ]
+            },
+            "example": "platform",
+            "in": "path",
+            "name": "gateway",
+            "required": true,
+            "description": "Identifier of the gateway (namespace) the request is scoped to."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayKeysResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      },
+      "summary": "Gateway keys and key sets",
+      "description": "Returns Kong keys and key sets for the gateway. Private key material is never returned."
+    },
+    "/organizations/{org}/runtime-groups/{name}/environments/{env}/csr": {
+      "post": {
+        "operationId": "createRuntimeGroupCsr",
+        "summary": "Create runtime group CSR",
+        "tags": [
+          "Runtime Groups"
+        ],
+        "description": "Requests a new key pair and certificate signing request (CSR) from the runtime group edge server for the target environment.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsrRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "my-org"
+              ]
+            },
+            "example": "my-org",
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "description": "Organization name the runtime group belongs to."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "my-rg"
+              ]
+            },
+            "example": "my-rg",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "description": "Name of the runtime group the CSR is requested for."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "dev"
+              ]
+            },
+            "example": "dev",
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "description": "Target environment (for example `dev`, `test`, or `prod`) whose edge server the request is routed to."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Key pair and CSR material produced by the edge server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsrResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      }
+    },
+    "/organizations/{org}/runtime-groups/{name}/environments/{env}/cert-token": {
+      "post": {
+        "operationId": "generateRuntimeGroupCertToken",
+        "summary": "Generate runtime group certificate-signing token",
+        "tags": [
+          "Runtime Groups"
+        ],
+        "description": "Requests a one-time-use certificate-signing token from the target environment's CA (step-ca), resolved from that environment configuration rather than a single, global CA. The certificate subject and SANs are derived from the runtime group named in the path.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "my-org"
+              ]
+            },
+            "example": "my-org",
+            "in": "path",
+            "name": "org",
+            "required": true,
+            "description": "Organization name the runtime group belongs to."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "my-rg"
+              ]
+            },
+            "example": "my-rg",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "description": "Name of the runtime group the CSR is requested for."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "dev"
+              ]
+            },
+            "example": "dev",
+            "in": "path",
+            "name": "env",
+            "required": true,
+            "description": "Target environment (for example `dev`, `test`, or `prod`) whose edge server the request is routed to."
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest",
+            "description": "Successful response containing the requested representation."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized",
+            "description": "Successful response containing the requested representation."
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden",
+            "description": "Successful response containing the requested representation."
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound",
+            "description": "Successful response containing the requested representation."
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict",
+            "description": "Successful response containing the requested representation."
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity",
+            "description": "Successful response containing the requested representation."
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError",
+            "description": "Successful response containing the requested representation."
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway",
+            "description": "Successful response containing the requested representation."
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable",
+            "description": "Successful response containing the requested representation."
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/v1",
+      "description": "SDX Provisioner API base path."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Onboarding",
+      "description": "Operator actions that finish a held Common SSO onboarding and submit the stored access request."
+    },
+    {
+      "name": "Resource Provisioning",
+      "description": "Evaluate SDX patterns and dispatch resources to providers."
+    },
+    {
+      "name": "Gateways",
+      "description": "Gateway configuration and owned resources."
+    },
+    {
+      "name": "Runtime Groups",
+      "description": "Runtime group certificate operations."
+    }
+  ]
+}

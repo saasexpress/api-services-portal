@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-redis
+spec:
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: &labels
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: redis
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      {{- include "portal.pod" . | nindent 6 }}
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          args: [redis-server, --requirepass, "$(REDISCLI_AUTH)", --save, ""]
+          env:
+            {{- include "portal.env" (list . "REDISCLI_AUTH" "redis-password") | nindent 12 }}
+          readinessProbe:
+            exec:
+              command: [redis-cli, ping]

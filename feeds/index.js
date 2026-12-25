@@ -176,7 +176,7 @@ if (process.env.SCHEDULE == 'true') {
   runTimedJob('ckan_org', 24 * 60, {});
 }
 
-app.listen(port, () => {
+app.listen(port, process.env.FEEDER_HOST, () => {
   logger.info(`Listening at http://localhost:${port}`);
 });
 

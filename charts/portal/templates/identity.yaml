@@ -1,0 +1,42 @@
+{{- if .Values.keycloak.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-keycloak
+spec:
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: &labels
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: keycloak
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      {{- include "portal.pod" . | nindent 6 }}
+      {{- include "portal.waitForDatabase" . | nindent 6 }}
+      containers:
+        - name: keycloak
+          image: {{ .Values.keycloak.image }}
+          args: [start, --import-realm, --http-enabled=true, --http-relative-path=/auth]
+          env:
+            - {name: KC_HTTP_PORT, value: {{ .Values.keycloak.port | quote }}}
+            - name: KC_HOSTNAME
+              value: http://{{ include "portal.keycloakHost" . }}:{{ .Values.keycloak.port }}/auth
+            - {name: KC_DB, value: postgres}
+            - {name: KC_DB_USERNAME, value: keycloak}
+            {{- include "portal.env" (list . "KC_DB_URL" "keycloak-jdbc-url") | nindent 12 }}
+            {{- include "portal.env" (list . "KC_DB_PASSWORD" "keycloak-password") | nindent 12 }}
+            - {name: JAVA_OPTS_APPEND, value: "-XX:ActiveProcessorCount=2 -Xmx512m"}
+          readinessProbe:
+            httpGet:
+              path: /auth/realms/{{ .Values.keycloak.realm }}/.well-known/openid-configuration
+              port: {{ .Values.keycloak.port }}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: realm, mountPath: /opt/keycloak/data/import, readOnly: true}
+      volumes:
+        - name: realm
+          secret:
+            secretName: {{ default (printf "%s-realm" .Release.Name) .Values.keycloak.realmSecret }}
+{{- end }}

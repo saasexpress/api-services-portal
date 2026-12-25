@@ -1,0 +1,10 @@
+apiVersion: v2
+name: portal
+version: 0.1.0
+description: API Services Portal with a Vite UI, Go API, Cedar authorization and Keycloak login
+type: application
+dependencies:
+  - name: generic-api
+    alias: frontend
+    version: 2.0.1
+    repository: https://bcgov.github.io/helm-charts

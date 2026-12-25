@@ -1,0 +1,17 @@
+frontend:
+  image:
+    repository: localhost/portal-frontend
+    tag: ci-check
+    pullPolicy: IfNotPresent
+backend:
+  image: localhost/portal-backend:chart
+  pullPolicy: IfNotPresent
+cedar:
+  image: localhost/keycloak-authz-cedar:ci-check
+  pullPolicy: IfNotPresent
+  seedSecret: aps-cedar-seed
+sandbox:
+  enabled: true
+migration:
+  portalImage: localhost/portal-migrate:ci-check
+  cedarImage: localhost/keycloak-authz-cedar-migrate:ci-check

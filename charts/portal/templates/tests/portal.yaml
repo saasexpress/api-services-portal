@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Release.Name }}-smoke
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  {{- include "portal.pod" . | nindent 2 }}
+  initContainers:
+    - name: database-cli
+      image: {{ .Values.migration.portalImage }}
+      args: ["--help"]
+    - name: cedar-cli
+      image: {{ .Values.migration.cedarImage }}
+      args: ["--help"]
+  containers:
+    - name: smoke
+      image: {{ .Values.backend.image }}
+      imagePullPolicy: {{ .Values.backend.pullPolicy }}
+      command: [sh, -ec]
+      env:
+        - {name: ISSUER, value: {{ include "portal.issuer" . | quote }}}
+      args:
+        - |
+          portal=http://{{ .Release.Name }}-portal:4180
+          wget -T 10 -qO- "$portal/health" | grep -q '"ready"'
+          wget -T 10 -qO- "$portal/" | grep -q '/assets/'
+          wget -T 10 -qO- "$portal/about" | grep -q '"identities"'
+          wget -T 10 -qO /dev/null http://{{ .Release.Name }}-cedar:8080/healthz
+          wget -T 10 -qO- "$ISSUER/.well-known/openid-configuration" | grep -q authorization_endpoint

@@ -10,6 +10,28 @@
 
 The `API Services Portal` is a frontend for API Providers to manage the lifecycle of their APIs and for Developers to discover and access these APIs. It works in combination with the Kong Community Edition Gateway and Keycloak IAM solution.
 
+## Portal container images
+
+The [Portal images](.github/workflows/portal-images.yml) workflow publishes Linux AMD64 and ARM64 images to `ghcr.io/<owner>/<repository>/<image>` on pushes to `feature/**`, `dev`, `main` and tags matching `v*`. Each image gets two tags, the branch or release name with slashes replaced by hyphens and `sha-<full Portal commit>`. For example, `feature/portal-vite-frontend` updates `portal-frontend:feature-portal-vite-frontend`. Use the SHA tag to select a specific build.
+
+Pull requests and manual runs build without publishing. The workflow uses the repository's built-in GitHub token for publication and does not deploy images.
+
+| Image | Contents |
+| --- | --- |
+| `portal-frontend` | Vite bundle served by Nginx. Set the optional public Actions variable `VITE_GRAFANA_URL` before building. |
+| `portal-backend` | [Go server](services/backend/) and [GraphQL allowlist](services/authz/graphql-whitelist/) |
+| `portal-feeder` | [Go feeder](services/feeder/) for Kong, CKAN, Prometheus and seed imports |
+| `portal-provisioner` | [Go provisioner](services/provisioner/) for SDX and gateway operations |
+| `portal-migrate` | [Portal database migration CLI](services/backend/README.md) with PostgreSQL 14 tools |
+| `keycloak-authz-cedar` | Cedar authorization service |
+| `keycloak-authz-cedar-migrate` | Keycloak authorization export, validation and import CLI |
+
+Both Cedar images use the checked-out `keycloak-authz-cedar/` module when present. Until that module lands, the workflow checks out only that directory from a pinned commit of `feature/aps-v2` in this repository. The OCI revision label records the Cedar source commit in that case. Update the pinned `ref` in the workflow to pick up later Cedar changes. The CLI uses a separate [Dockerfile](tools/cedar-migrate/Dockerfile) because the service build context excludes migration tools.
+
+## Kubernetes deployment
+
+The [Portal Helm chart](charts/portal/README.md) includes a single-node kind sandbox. Run `deploy/kind/up.sh` to build, install, seed and test the stack. Run `deploy/kind/forward.sh` to expose it on loopback. See the chart guide for browser DNS and managed dependencies.
+
 ## Local Deployment
 
 The repo is setup to create a local deployment of the Portal along with required support services (Postgres, Keycloak, OAuth2-proxy, Feeder and Kong Gateway) using `docker compose`.
@@ -65,6 +87,11 @@ Run this command to test logging in and creating a namespace:
 gwa login
 gwa gateway create --gateway-id gw-12345
 ```
+
+The backend accepts device login tokens from `GWA_CLI_CLIENT_ID` (set to
+`gwa-cli` in Compose). For SDX personal activity, existing local realms need
+the `email` client scope assigned as **Default** to `gwa-cli`. Run `gwa login`
+again after changing scopes. New realm imports include it.
 
 ### Keycloak configuration
 
@@ -138,12 +165,10 @@ docker run -ti --rm --name proxy -p 4180:4180 \
 1. Start the provisioner
 
    ```sh
-   cd provisioner-api
-   set -a; source .env.local; set +a;
-   npm run dev | npx pino-pretty
+   docker compose up --build provisioner
    ```
 
-The provisioner is now live at http://provisioner.localtest.me:3030 and should auto-update on code changes.
+The provisioner is now live at http://provisioner.localtest.me:3030.
 
 ## Design
 
@@ -201,7 +226,7 @@ Switching namespaces will result in getting a new RPT that has the relevant perm
 | Delete Gateway Config                      | UMA `Namespace` Resource Permission `GatewayConfig.Publish`                         |
 | Namespace Profile (Org and Contacts)       | UMA `Namespace` Resource Permission `Namespace.Admin`                               |
 
-Source: `src/authz`
+Source: `services/authz`
 
 ### 5. Ingestor
 
@@ -219,7 +244,7 @@ Currently support feeders:
 - Kong
 - Prometheus
 
-Source: `feeds`
+Source: `services/feeder`
 
 ## Development
 

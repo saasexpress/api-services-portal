@@ -1,0 +1,109 @@
+{{- $issuer := include "portal.issuer" . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-portal
+spec:
+  {{- if .Values.sandbox.enabled }}
+  strategy: {type: Recreate}
+  {{- end }}
+  replicas: {{ .Values.backend.replicas }}
+  selector:
+    matchLabels: &labels
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: portal
+  template:
+    metadata:
+      labels: *labels
+      annotations:
+        checksum/proxy: {{ include (print $.Template.BasePath "/proxy.yaml") . | sha256sum }}
+        portal-revision: {{ .Values.backend.podRevision | quote }}
+    spec:
+      {{- include "portal.pod" . | nindent 6 }}
+      initContainers:
+        - name: wait-for-services
+          image: {{ .Values.backend.image }}
+          imagePullPolicy: {{ .Values.backend.pullPolicy }}
+          command: [sh, -ec]
+          args:
+            - |
+              until nc -z -w 2 {{ .Release.Name }}-redis 6379; do sleep 2; done
+              until wget -T 4 -qO /dev/null "$ISSUER/.well-known/openid-configuration"; do sleep 3; done
+          env:
+            - {name: ISSUER, value: {{ $issuer | quote }}}
+        {{- if .Values.sandbox.enabled }}
+        - name: kong-bootstrap
+          image: {{ .Values.sandbox.kongImage }}
+          args: [kong, migrations, bootstrap]
+          env:
+            {{- include "portal.kongEnv" . | nindent 12 }}
+        {{- end }}
+      containers:
+        {{- if .Values.sandbox.enabled }}
+        {{- include "portal.sandbox" . | nindent 8 }}
+        {{- end }}
+        - name: backend
+          image: {{ .Values.backend.image }}
+          imagePullPolicy: {{ .Values.backend.pullPolicy }}
+          {{- with .Values.backend.extraEnvSecret }}
+          envFrom:
+            - secretRef: {name: {{ . }}}
+          {{- end }}
+          env:
+            - {name: PORTAL_ADDR, value: "127.0.0.1:3002"}
+            - {name: PORTAL_UI_URL, value: "http://{{ include "portal.frontend" . }}:{{ .Values.frontend.service.port }}"}
+            - {name: EXTERNAL_URL, value: {{ .Values.portalUrl | quote }}}
+            - {name: NEXT_PUBLIC_PROVIDER_IDS, value: {{ join "," .Values.backend.providerIds | quote }}}
+            - {name: NEXT_PUBLIC_DEVELOPER_IDS, value: {{ join "," .Values.backend.developerIds | quote }}}
+            - {name: OIDC_ISSUER, value: {{ $issuer | quote }}}
+            - {name: OIDC_CLIENT_ID, value: {{ .Values.keycloak.clientId | quote }}}
+            - {name: GWA_CLI_CLIENT_ID, value: {{ .Values.keycloak.cliClientId | quote }}}
+            - {name: JWKS_URL, value: "{{ $issuer }}/protocol/openid-connect/certs"}
+            - {name: AUTHZ_ISSUER, value: "http://{{ .Release.Name }}-cedar:8080/realms/{{ .Values.keycloak.realm }}"}
+            - {name: GWA_RES_SVR_CLIENT_ID, value: {{ .Values.cedar.clientId | quote }}}
+            {{- if .Values.sandbox.enabled }}
+            - {name: FEED_ADDR, value: "127.0.0.1:3000"}
+            - {name: GWA_API_URL, value: "http://127.0.0.1:2000"}
+            - {name: KONG_URL, value: "http://127.0.0.1:8001"}
+            {{- else }}
+            - {name: GWA_API_URL, value: {{ .Values.gateway.apiUrl | quote }}}
+            - {name: KONG_URL, value: {{ .Values.gateway.kongAdminUrl | quote }}}
+            {{- end }}
+            - {name: GWA_PROD_ENV_SLUG, value: {{ .Values.gateway.environment | quote }}}
+            - {name: KONG_LIMIT_REDIS_HOST, value: "{{ .Release.Name }}-redis"}
+            {{- include "portal.env" (list . "KONG_LIMIT_REDIS_PASSWORD" "redis-password") | nindent 12 }}
+            {{- include "portal.env" (list . "GWA_RES_SVR_CLIENT_SECRET" "resource-secret") | nindent 12 }}
+            {{- include "portal.env" (list . "DATABASE_URL" "portal-dsn") | nindent 12 }}
+            {{- with .Values.backend.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            exec:
+              command: [wget, -qO-, http://127.0.0.1:3002/health]
+            periodSeconds: 5
+        - name: oauth2-proxy
+          image: {{ .Values.oauthProxy.image }}
+          args: [--alpha-config=/config/proxy.yaml, --config=/config/proxy.cfg]
+          env:
+            {{- include "portal.env" (list . "OAUTH2_PROXY_COOKIE_SECRET" "cookie-secret") | nindent 12 }}
+            {{- include "portal.env" (list . "OAUTH2_PROXY_REDIS_PASSWORD" "redis-password") | nindent 12 }}
+          readinessProbe:
+            httpGet: {path: /ready, port: 4180}
+            periodSeconds: 3
+          volumeMounts:
+            - {name: config, mountPath: /config, readOnly: true}
+            - {name: client, mountPath: /credentials, readOnly: true}
+      volumes:
+        {{- if .Values.sandbox.enabled }}
+        - name: gateway-config
+          secret:
+            secretName: {{ .Release.Name }}-gateway
+        {{- end }}
+        - name: config
+          configMap:
+            name: {{ .Release.Name }}-proxy
+        - name: client
+          secret:
+            secretName: {{ include "portal.secret" . }}
+            items:
+              - {key: client-secret, path: client-secret}

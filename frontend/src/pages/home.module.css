@@ -1,0 +1,17 @@
+.hero {
+  color: white;
+  background: linear-gradient(90deg,#002747 0%,#002747ee 28%,#00274744 85%), url('/images/banner.png') center 45% / cover;
+}
+.hero > div, .paths { max-width: 72rem; margin: auto; padding-inline: 1rem; }
+.hero > div { padding-block: clamp(2.5rem, 5vw, 5rem); }
+.hero h1 { font-size: clamp(2rem,4vw,3.25rem); line-height: 1.14; font-weight: 700; letter-spacing: -.025em; }
+.hero h1::after { content: ''; display: block; width: 4rem; height: .25rem; background: #fcba19; margin: 1.3rem 0; }
+.hero p { max-width: 34rem; line-height: 1.55; font-size: 1.16rem; }
+.paths { margin-top: 2rem; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr)); }
+.paths a { background: white; display: flex; flex-direction: column; padding: 1.75rem; align-items: start; gap: .8rem; border: 1px solid #d8dce1; border-radius: .4rem; }
+.paths a:is(:hover,:focus-visible) { border-color: #1a5a96; box-shadow: 0 3px 10px #042a5014; }
+.paths a > svg { font-size: 1.75rem; color: #38598a; }
+.paths h2 { font-size: 1.35rem; font-weight: 700; color: #013366; }
+.paths p { color: #343b43; max-width: 45ch; }
+.paths span { display: flex; align-items: center; gap: .5rem; padding-top: .5rem; margin-top: auto; color: #1a5a96; font-weight: 700; }
+.paths a:hover span { text-decoration: underline; }

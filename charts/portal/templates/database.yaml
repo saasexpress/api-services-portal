@@ -1,0 +1,78 @@
+{{- if .Values.postgres.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-schema
+data:
+  01-roles.sh: |
+    psql -v ON_ERROR_STOP=1 -U postgres --set=portal_password="$PORTAL_PASSWORD" \
+      --set=cedar_password="$CEDAR_PASSWORD" --set=keycloak_password="${KEYCLOAK_PASSWORD:-}" --set=kong_password="${KONG_PASSWORD:-}" <<'SQL'
+    CREATE ROLE keystonejsuser LOGIN PASSWORD :'portal_password';
+    CREATE DATABASE keystonejs OWNER keystonejsuser;
+    CREATE ROLE cedar LOGIN PASSWORD :'cedar_password';
+    CREATE DATABASE cedar OWNER cedar;
+    {{- if .Values.keycloak.enabled }}
+    CREATE ROLE keycloak LOGIN PASSWORD :'keycloak_password';
+    CREATE DATABASE keycloak OWNER keycloak;
+    {{- end }}
+    {{- if .Values.sandbox.enabled }}
+    CREATE ROLE konguser LOGIN PASSWORD :'kong_password';
+    CREATE DATABASE kong OWNER konguser;
+    {{- end }}
+    SQL
+  02-schema.sql: |
+{{ .Files.Get "files/keystone-init.sql" | indent 4 }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-postgres
+spec:
+  serviceName: {{ .Release.Name }}-postgres
+  replicas: 1
+  selector:
+    matchLabels: &labels
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: postgres
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      {{- include "portal.pod" . | nindent 6 }}
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          env:
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+            {{- include "portal.env" (list . "POSTGRES_PASSWORD" "postgres-password") | nindent 12 }}
+            {{- include "portal.env" (list . "PORTAL_PASSWORD" "portal-password") | nindent 12 }}
+            {{- include "portal.env" (list . "CEDAR_PASSWORD" "cedar-password") | nindent 12 }}
+            {{- if .Values.keycloak.enabled }}
+            {{- include "portal.env" (list . "KEYCLOAK_PASSWORD" "keycloak-password") | nindent 12 }}
+            {{- end }}
+            {{- if .Values.sandbox.enabled }}
+            {{- include "portal.env" (list . "KONG_PASSWORD" "kong-password") | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, postgres]
+            periodSeconds: 3
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: schema, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - name: schema
+          configMap:
+            name: {{ .Release.Name }}-schema
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.postgres.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.postgres.storage }}
+{{- end }}

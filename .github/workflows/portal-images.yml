@@ -1,0 +1,124 @@
+name: Portal images
+
+on:
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - 'services/**'
+      - 'tools/**'
+      - 'keycloak-authz-cedar/**'
+      - '.dockerignore'
+      - '.github/docker/**'
+      - '.github/workflows/portal-images.yml'
+  push:
+    branches: [dev, main, 'feature/**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.image }}
+    if: github.event_name != 'push' || !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLISH: ${{ github.event_name == 'push' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: portal-frontend
+            context: ./frontend
+            file: frontend/Dockerfile
+          - image: portal-feeder
+            context: ./services/feeder
+            file: services/feeder/Dockerfile
+          - image: portal-provisioner
+            context: ./services/provisioner
+            file: services/provisioner/Dockerfile
+          - image: portal-backend
+            context: .
+            file: services/backend/Dockerfile
+          - image: portal-migrate
+            context: .
+            file: services/backend/Dockerfile
+            target: migration
+          - image: keycloak-authz-cedar
+            context: ./keycloak-authz-cedar
+            file: keycloak-authz-cedar/Dockerfile
+            cedar: true
+          - image: keycloak-authz-cedar-migrate
+            context: .
+            file: tools/cedar-migrate/Dockerfile
+            cedar: true
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Until feature/aps-v2 lands, build the reviewed Cedar revision from this repo.
+      - name: Check out Cedar if absent from the Portal branch
+        id: cedar
+        if: matrix.cedar && hashFiles('keycloak-authz-cedar/go.mod') == ''
+        uses: actions/checkout@v6
+        with:
+          ref: b43ba9529fffe010f2db4348de377003877b99d3
+          sparse-checkout: keycloak-authz-cedar
+          path: .cedar-source
+          persist-credentials: false
+
+      - name: Place pinned sources in the standard build context
+        if: steps.cedar.outcome == 'success'
+        run: mv .cedar-source/keycloak-authz-cedar ./keycloak-authz-cedar
+
+      - uses: ./.github/actions/docker-hub-mirror
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@v4
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
+
+      - name: Generate image tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
+          flavor: latest=false
+          tags: |
+            type=ref,event=branch
+            type=ref,event=tag
+            type=ref,event=pr
+            type=sha,format=long
+          labels: |
+            org.opencontainers.image.revision=${{ steps.cedar.outputs.commit || github.sha }}
+
+      - name: Log in to GHCR for publication
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build image and publish on branch or tag pushes
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: ${{ env.PUBLISH }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ matrix.image == 'portal-frontend' && format('VITE_GRAFANA_URL={0}', vars.VITE_GRAFANA_URL) || '' }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}

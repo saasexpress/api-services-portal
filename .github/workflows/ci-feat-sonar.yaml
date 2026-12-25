@@ -52,12 +52,14 @@ jobs:
           docker compose down
 
       - name: SonarCloud Scan
+        # The project and organization belong to the upstream repository.
+        if: github.repository == 'bcgov/api-services-portal'
         uses: sonarsource/sonarqube-scan-action@v7
         with:
           args: >
             -Dsonar.organization=bcgov-sonarcloud
             -Dsonar.projectKey=bcgov_api-services-portal
-            -Dsonar.sources=src/auth,src/authz,src/batch,src/services
+            -Dsonar.sources=src/auth,services/authz,src/batch,src/services
             -Dsonar.javascript.lcov.reportPaths=./src/__coverage__/lcov.info
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,57 @@
+{{- $issuer := include "portal.issuer" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-proxy
+data:
+  proxy.cfg: |
+    cookie_expire="24h"
+    cookie_refresh="3m"
+    cookie_secure={{ hasPrefix "https://" .Values.portalUrl }}
+    email_domains=["*"]
+    redirect_url="{{ .Values.portalUrl }}/oauth2/callback"
+    skip_auth_regex=["^/$","^/(login|health|public|docs|redirect|assets|images|devportal|manager|about|maintenance|admin/session|ds/api|gw/api|signout)(/|$)"]
+    skip_provider_button=true
+    whitelist_domains=["{{ (urlParse $issuer).host }}","{{ (urlParse .Values.portalUrl).host }}"]
+    redis_connection_url="redis://{{ .Release.Name }}-redis:6379"
+    session_store_type="redis"
+  proxy.yaml: |
+    server:
+      BindAddress: "0.0.0.0:4180"
+    injectRequestHeaders:
+      - name: X-Forwarded-Access-Token
+        values: [{claim: access_token}]
+      - name: X-Forwarded-Id-Token
+        values: [{claim: IDToken}]
+      - name: X-Forwarded-User
+        values: [{claim: user}]
+      - name: X-Forwarded-Email
+        values: [{claim: email}]
+    {{- if .Values.sandbox.enabled }}
+    injectResponseHeaders:
+      - name: X-Auth-Request-Access-Token
+        values: [{claim: access_token}]
+    {{- end }}
+    providers:
+      - id: portal
+        provider: oidc
+        clientID: {{ .Values.keycloak.clientId | quote }}
+        clientSecretFile: /credentials/client-secret
+        scope: openid
+        loginURL: {{ $issuer }}/protocol/openid-connect/auth
+        loginURLParameters:
+          - name: kc_idp_hint
+            allow: [{pattern: '.*$'}]
+        oidcConfig:
+          audienceClaims: [aud]
+          groupsClaim: groups
+          issuerURL: {{ $issuer }}
+          emailClaim: email
+          userIDClaim: email
+          insecureAllowUnverifiedEmail: {{ .Values.keycloak.enabled }}
+    upstreamConfig:
+      upstreams:
+        - id: portal
+          path: /
+          uri: http://127.0.0.1:3002
+          passHostHeader: true

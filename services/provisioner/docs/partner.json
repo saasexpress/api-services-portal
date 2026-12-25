@@ -1,0 +1,1243 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SDX Partner Authorization Services API",
+    "version": "1.0.0",
+    "summary": "SDX partner authorization services API for subsystem access requests and provisioning callbacks.",
+    "description": "The Secure Data Exchange (SDX), operated by the Government of the Province of British Columbia, exposes this API to partner services so that they can discover subsystem environments, submit integration access requests, and receive allowed-service provisioning callbacks.",
+    "license": {
+      "name": "MIT"
+    },
+    "contact": {
+      "name": "BC Gov APS"
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "jwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Bearer token issued by the SDX OAuth service client credentials flow"
+      }
+    },
+    "responses": {},
+    "schemas": {
+      "SubsystemEnvironment": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "organization",
+          "environment",
+          "description",
+          "services"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "examples": [
+              "claims"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "examples": [
+              "Claims"
+            ]
+          },
+          "organization": {
+            "type": "string",
+            "examples": [
+              "ministry-of-health"
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "examples": [
+              "dev"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "examples": [
+              "Authoritative source for benefit claim records."
+            ]
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "summary",
+                "scopes",
+                "title",
+                "name",
+                "version"
+              ],
+              "properties": {
+                "summary": {
+                  "type": "string",
+                  "examples": [
+                    "Read-only access to claim data."
+                  ]
+                },
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "label",
+                      "description"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "examples": [
+                          "Claims.Read"
+                        ]
+                      },
+                      "description": {
+                        "type": "string",
+                        "examples": [
+                          "Read claim records"
+                        ]
+                      }
+                    }
+                  },
+                  "examples": [
+                    [
+                      {
+                        "label": "Claims.Read",
+                        "description": "Read claim records"
+                      }
+                    ]
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "examples": [
+                    "Claims Service"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "examples": [
+                    "claims-svc"
+                  ]
+                },
+                "version": {
+                  "type": "string",
+                  "examples": [
+                    "1.0.0"
+                  ]
+                }
+              },
+              "examples": [
+                {
+                  "summary": "Read-only access to claim data.",
+                  "scopes": [
+                    {
+                      "label": "Claims.Read",
+                      "description": "Read claim records"
+                    }
+                  ],
+                  "title": "Claims Service",
+                  "name": "claims-svc",
+                  "version": "1.0.0"
+                }
+              ]
+            }
+          }
+        },
+        "examples": [
+          {
+            "id": "claims",
+            "name": "Claims",
+            "organization": "ministry-of-health",
+            "environment": "dev",
+            "description": "Authoritative source for benefit claim records.",
+            "services": [
+              {
+                "summary": "Read-only access to claim data.",
+                "scopes": [
+                  {
+                    "label": "Claims.Read",
+                    "description": "Read claim records"
+                  }
+                ],
+                "title": "Claims Service",
+                "name": "claims-svc",
+                "version": "1.0.0"
+              }
+            ]
+          }
+        ],
+        "description": "A subsystem deployed to a specific environment, together with the services it exposes."
+      },
+      "IntegrationStatus": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "registered"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "unregistered"
+                ]
+              }
+            ],
+            "examples": [
+              "registered"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "examples": [
+              "claims"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "examples": [
+              "Claims"
+            ]
+          },
+          "organization": {
+            "type": "string",
+            "examples": [
+              "ministry-of-health"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "examples": [
+              "Authoritative source for benefit claim records."
+            ]
+          }
+        },
+        "examples": [
+          {
+            "status": "registered",
+            "id": "claims",
+            "name": "Claims",
+            "organization": "ministry-of-health",
+            "description": "Authoritative source for benefit claim records."
+          }
+        ]
+      },
+      "ResourceServerAccess": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "environment",
+          "id",
+          "services"
+        ],
+        "properties": {
+          "environment": {
+            "type": "string",
+            "examples": [
+              "dev"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "examples": [
+              "claims"
+            ]
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "scopes",
+                "name",
+                "version"
+              ],
+              "properties": {
+                "scopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "examples": [
+                    [
+                      "Claims.Read"
+                    ]
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "examples": [
+                    "claims-svc"
+                  ]
+                },
+                "version": {
+                  "type": "string",
+                  "examples": [
+                    "1.0.0"
+                  ]
+                }
+              },
+              "examples": [
+                {
+                  "scopes": [
+                    "Claims.Read"
+                  ],
+                  "name": "claims-svc",
+                  "version": "1.0.0"
+                }
+              ]
+            }
+          }
+        },
+        "examples": [
+          {
+            "environment": "dev",
+            "id": "MIN.CITZ.SYS-1",
+            "services": [
+              {
+                "scopes": [
+                  "Claims.Read"
+                ],
+                "name": "MIN.CITZ.MY-API.v1",
+                "version": "1.0.0"
+              }
+            ]
+          }
+        ],
+        "description": "Approved scopes on services of a single resource server within an integration."
+      },
+      "IntegrationAccessRequest": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "integrationId",
+          "submissionId",
+          "clientId",
+          "resourceServers"
+        ],
+        "properties": {
+          "integrationId": {
+            "type": "string",
+            "examples": [
+              "9f3c2f3a-int-4c79-8e34"
+            ]
+          },
+          "submissionId": {
+            "type": "string",
+            "examples": [
+              "9f3c2f3a-1c1e-4c79-8e34-9f6f2b6b9d8a"
+            ]
+          },
+          "clientId": {
+            "type": "string",
+            "examples": [
+              "client-a-111"
+            ]
+          },
+          "resourceServers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceServerAccess"
+            }
+          }
+        },
+        "examples": [
+          {
+            "integrationId": "9f3c2f3a-int-4c79-8e34",
+            "submissionId": "9f3c2f3a-1c1e-4c79-8e34-9f6f2b6b9d8a",
+            "clientId": "client-a-111",
+            "resourceServers": [
+              {
+                "environment": "dev",
+                "id": "1234",
+                "services": [
+                  {
+                    "scopes": [
+                      "Claims.Read"
+                    ],
+                    "name": "claims-svc",
+                    "version": "1.0.0"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "description": "Services matching an integration access query, or the complete approved set for an approval callback."
+      },
+      "NewIntegrationAccessRequest": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requester",
+          "clientId",
+          "policyVersion",
+          "privacyZone",
+          "resourceServers"
+        ],
+        "properties": {
+          "requester": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [
+              "displayName",
+              "email"
+            ],
+            "properties": {
+              "displayName": {
+                "type": "string",
+                "examples": [
+                  "Jane Doe"
+                ]
+              },
+              "email": {
+                "type": "string",
+                "examples": [
+                  "user@example.gov.bc.ca"
+                ]
+              }
+            },
+            "examples": [
+              {
+                "displayName": "Jane Doe",
+                "email": "user@example.gov.bc.ca"
+              }
+            ]
+          },
+          "clientId": {
+            "type": "string",
+            "examples": [
+              "partner-app"
+            ]
+          },
+          "policyVersion": {
+            "type": "string",
+            "examples": [
+              "SDX.R1.00"
+            ]
+          },
+          "privacyZone": {
+            "type": "string",
+            "examples": [
+              "public"
+            ]
+          },
+          "resourceServers": {
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "id",
+                "environment",
+                "services"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "examples": [
+                    "MIN.CITZ.MY-SVC"
+                  ]
+                },
+                "environment": {
+                  "type": "string",
+                  "examples": [
+                    "dev"
+                  ]
+                },
+                "services": {
+                  "type": "array",
+                  "items": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "required": [
+                      "scopes",
+                      "name"
+                    ],
+                    "properties": {
+                      "scopes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "examples": [
+                          [
+                            "Claims.Read"
+                          ]
+                        ]
+                      },
+                      "name": {
+                        "type": "string",
+                        "examples": [
+                          "claims-svc"
+                        ]
+                      },
+                      "version": {
+                        "minLength": 1,
+                        "type": "string",
+                        "examples": [
+                          "1.0.0"
+                        ]
+                      }
+                    },
+                    "examples": [
+                      {
+                        "scopes": [
+                          "Claims.Read"
+                        ],
+                        "name": "claims-svc",
+                        "version": "1.0.0"
+                      }
+                    ]
+                  }
+                }
+              },
+              "examples": [
+                {
+                  "id": "MIN.CITZ.MY-SVC",
+                  "environment": "dev",
+                  "services": [
+                    {
+                      "scopes": [
+                        "Claims.Read"
+                      ],
+                      "name": "claims-svc",
+                      "version": "1.0.0"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "examples": [
+          {
+            "requester": {
+              "displayName": "Jane Doe",
+              "email": "user@example.gov.bc.ca"
+            },
+            "clientId": "partner-app",
+            "policyVersion": "SDX.R1.00",
+            "privacyZone": "public",
+            "resourceServers": [
+              {
+                "services": [
+                  {
+                    "scopes": [
+                      "Claims.Read"
+                    ],
+                    "name": "claims-svc",
+                    "version": "1.0.0"
+                  }
+                ],
+                "environment": "dev",
+                "id": "MIN.CITZ.MY-SVC"
+              }
+            ]
+          }
+        ],
+        "description": "Partner-submitted request describing the desired allowed-services for an integration."
+      },
+      "NewIntegrationAccessRequestResponse": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "submissionId",
+          "results"
+        ],
+        "properties": {
+          "submissionId": {
+            "type": "string",
+            "examples": [
+              "9f3c2f3a-1c1e-4c79-8e34-9f6f2b6b9d8a"
+            ]
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "examples": [
+              {
+                "claims": "queued"
+              }
+            ]
+          }
+        },
+        "examples": [
+          {
+            "submissionId": "9f3c2f3a-1c1e-4c79-8e34-9f6f2b6b9d8a",
+            "results": {
+              "claims": "queued"
+            }
+          }
+        ],
+        "description": "Acknowledgement of a submitted integration access request, with per-resource queue results."
+      },
+      "Problem": {
+        "additionalProperties": true,
+        "description": "RFC 7807 problem-detail object. Returned with `Content-Type: application/problem+json` for all error responses.",
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "format": "uri",
+            "description": "A URI reference that identifies the problem type. Should resolve to a human-readable explanation.",
+            "type": "string",
+            "examples": [
+              "https://errors.sdx.gov.bc.ca/subsystem-not-found"
+            ]
+          },
+          "title": {
+            "description": "Short, human-readable summary of the problem type. SHOULD NOT change between occurrences.",
+            "type": "string",
+            "examples": [
+              "Subsystem not found"
+            ]
+          },
+          "status": {
+            "description": "HTTP status code originally generated by the origin server for this occurrence.",
+            "type": "integer",
+            "examples": [
+              404
+            ]
+          },
+          "detail": {
+            "description": "Human-readable explanation specific to this occurrence of the problem.",
+            "type": "string",
+            "examples": [
+              "No subsystem with id \"claims-xyz\""
+            ]
+          },
+          "instance": {
+            "description": "URI reference identifying the specific occurrence of the problem.",
+            "type": "string",
+            "examples": [
+              "/v1/subsystems/claims-xyz"
+            ]
+          },
+          "code": {
+            "description": "Stable machine-readable identifier for this error class (in addition to `type`).",
+            "type": "string",
+            "examples": [
+              "SUBSYSTEM_NOT_FOUND"
+            ]
+          },
+          "requestId": {
+            "description": "Server-generated identifier for the request that produced this problem; useful for log correlation.",
+            "type": "string",
+            "examples": [
+              "req-7f3a"
+            ]
+          },
+          "errors": {
+            "description": "Structured per-field validation errors. Present on 400 responses produced by schema validation.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "message"
+              ],
+              "properties": {
+                "path": {
+                  "description": "JSON pointer or path of the offending value.",
+                  "type": "string",
+                  "examples": [
+                    "/resourceServers/0/services/0/scopes"
+                  ]
+                },
+                "message": {
+                  "description": "Human-readable validation failure description.",
+                  "type": "string",
+                  "examples": [
+                    "must be a non-empty array"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "examples": [
+          {
+            "type": "https://errors.sdx.gov.bc.ca/subsystem-not-found",
+            "title": "Subsystem not found",
+            "status": 404,
+            "detail": "No subsystem with id \"claims-xyz\"",
+            "instance": "/v1/subsystems/claims-xyz",
+            "code": "SUBSYSTEM_NOT_FOUND",
+            "requestId": "req-7f3a"
+          }
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/resource-servers": {
+      "get": {
+        "operationId": "getResourceServers",
+        "summary": "List resource servers",
+        "tags": [
+          "Resource Servers"
+        ],
+        "description": "Returns SDX resource servers filtered by the required environment. An environment with no matching services returns an empty list. Missing environment returns 400; upstream catalog failures return 502.",
+        "parameters": [
+          {
+            "schema": {
+              "minLength": 1,
+              "type": "string",
+              "examples": [
+                "dev"
+              ]
+            },
+            "example": "dev",
+            "in": "query",
+            "name": "environment",
+            "required": true,
+            "description": "Target environment (for example `dev`, `test`, or `prod`) the resource servers are scoped to."
+          }
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Collection of resource server environments visible to the calling partner service.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Collection of resource server environments visible to the calling partner service.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubsystemEnvironment"
+                  },
+                  "examples": [
+                    [
+                      {
+                        "id": "claims",
+                        "name": "Claims",
+                        "organization": "ministry-of-health",
+                        "environment": "dev",
+                        "description": "Authoritative source for benefit claim records.",
+                        "services": [
+                          {
+                            "summary": "Read-only access to claim data.",
+                            "scopes": [
+                              {
+                                "label": "Claims.Read",
+                                "description": "Read claim records"
+                              }
+                            ],
+                            "title": "Claims Service",
+                            "name": "claims-svc",
+                            "version": "1.0.0"
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                },
+                "example": [
+                  {
+                    "id": "claims",
+                    "name": "Claims",
+                    "organization": "ministry-of-health",
+                    "environment": "dev",
+                    "description": "Authoritative source for benefit claim records.",
+                    "services": [
+                      {
+                        "summary": "Read-only access to claim data.",
+                        "scopes": [
+                          {
+                            "label": "Claims.Read",
+                            "description": "Read claim records"
+                          }
+                        ],
+                        "title": "Claims Service",
+                        "name": "claims-svc",
+                        "version": "1.0.0"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Request schema or business validation failed; consult the operation description for supported values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Bearer token lacks the required partner scope.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal failure.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "SDX upstream transport, non-2xx or configuration failure, including a catalog service that no longer exists.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "summary": "Resource server environment catalogue",
+      "description": "Lists resource server environments visible to the calling partner service."
+    },
+    "/integrations/{integrationId}": {
+      "get": {
+        "operationId": "getIntegrationStatus",
+        "summary": "Get integration status",
+        "tags": [
+          "Integration Requests"
+        ],
+        "description": "Returns whether an integration is registered as an SDX subsystem, and its subsystem attributes if so. Unknown integrations return 200 with status unregistered.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "claims"
+              ]
+            },
+            "example": "claims",
+            "in": "path",
+            "name": "integrationId",
+            "required": true,
+            "description": "Identifier of the OAuth Integration Client ID"
+          }
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request schema or business validation failed; consult the operation description for supported values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Bearer token lacks the required partner scope.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal failure.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "SDX upstream transport, non-2xx or configuration failure, including a catalog service that no longer exists.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/{integrationId}/allowed-services": {
+      "get": {
+        "operationId": "getSubsystemAllowedServices",
+        "summary": "List allowed access",
+        "tags": [
+          "Integration Requests"
+        ],
+        "description": "Returns integration access filtered by environment and status. A pending lookup returns services from the pending onboarding hold when one exists. Otherwise it returns connections awaiting provider approval. Invalid held service details return 400. Unknown integrations without a pending hold, unregistered integrations queried for approved access, and invalid query values return 400. A known integration without matching services returns an empty grant; conflicting connection identity, missing catalog versions, or scopes no longer declared for connections return 409. Upstream failures return 502. Provider approval is sufficient for an approved grant regardless of activation; activation controls runtime routing. Approved versions remain pinned to the reviewed version.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "apsdev"
+              ]
+            },
+            "example": "apsdev",
+            "in": "query",
+            "name": "environment",
+            "required": true,
+            "description": "Target environment (for example `dev`, `test`, or `prod`) the subsystems are scoped to."
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "approved"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "pending"
+                  ]
+                }
+              ],
+              "examples": [
+                "pending"
+              ]
+            },
+            "example": "pending",
+            "in": "query",
+            "name": "status",
+            "required": true,
+            "description": "`pending` returns services awaiting provider approval or held for consumer onboarding. `approved` returns services approved by the provider."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "claims"
+              ]
+            },
+            "example": "claims",
+            "in": "path",
+            "name": "integrationId",
+            "required": true,
+            "description": "Identifier of the OAuth Integration Client ID"
+          }
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Services matching the requested environment and access status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationAccessRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request schema or business validation failed; consult the operation description for supported values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Bearer token lacks the required partner scope.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting stored connection identity, provider or scope state. Updated access must be submitted for re-approval.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal failure.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "SDX upstream transport, non-2xx or configuration failure, including a catalog service that no longer exists.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/{integrationId}/access-requests": {
+      "post": {
+        "operationId": "createIntegrationAccessRequest",
+        "summary": "New access request",
+        "tags": [
+          "Integration Requests"
+        ],
+        "description": "Treats resourceServers as the complete desired access snapshot across all environments after validating all requested services, optional catalog versions and scopes. Omitted approved connections are revoked and omitted pending requests are deleted. If the integration has no linked SDX subsystem or still has an onboarding hold, the submission replaces any held request and each service result is `held for onboarding`. Invalid or stale request values return 400; a registered integration with no organization returns 404; conflicting existing connections return 409; SDX catalog failures (including removed services) return 502. Consumer scope revocations are applied immediately. Added scopes and version changes require provider approval. Approval or revocation of a registered request triggers the `provisionAllowedServices` callback containing the complete approved state across all environments.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewIntegrationAccessRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "examples": [
+                "claims"
+              ]
+            },
+            "example": "claims",
+            "in": "path",
+            "name": "integrationId",
+            "required": true,
+            "description": "Identifier of the integration that allowed-services should be filtered or provisioned for."
+          }
+        ],
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "callbacks": {
+          "provisionAllowedServices": {
+            "/requests/{$request.params#/integrationId}/p2p-allowed-access": {
+              "put": {
+                "requestBody": {
+                  "required": true,
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/IntegrationAccessRequest"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "2XX": {
+                    "description": "Partner acknowledged receipt of the complete approved-state snapshot."
+                  }
+                },
+                "summary": "Provision approved allowed-services to the partner",
+                "description": "Delivered after an approval or revocation. The PUT replaces the partner-side approved state for the integration across every environment.",
+                "tags": [
+                  "Webhooks"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response containing the requested representation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewIntegrationAccessRequestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request schema or business validation failed; consult the operation description for supported values.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Bearer token lacks the required partner scope.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching integration/organization for a new request, or no connections in the requested environment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting stored connection identity, provider or scope state. Updated access must be submitted for re-approval.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal failure.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "SDX upstream transport, non-2xx or configuration failure, including a catalog service that no longer exists.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/v1",
+      "description": "SDX Partner Authorization Services API base path."
+    }
+  ],
+  "tags": [
+    {
+      "name": "Integration Requests",
+      "description": "Integration discovery, access requests and allowed grants."
+    },
+    {
+      "name": "Resource Servers",
+      "description": "Environment-filtered resource server discovery."
+    }
+  ]
+}
